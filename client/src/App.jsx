@@ -63,6 +63,7 @@ export default function App() {
   const [gpsError, setGpsError] = useState(null);
   const initialLocationRequestStarted = useRef(false);
   const gpsRequestInFlight = useRef(false);
+  const gpsRequestAttempted = useRef(false);
 
   // Admin User Profile State (Synchronized with MongoDB)
   const [profile, setProfile] = useState({
@@ -93,33 +94,49 @@ export default function App() {
   const handleGetCurrentLocation = useCallback(() => {
     if (gpsRequestInFlight.current) return;
     if (!navigator.geolocation) {
-      setGpsError('Geolocation is not supported by your browser.');
+      setGpsError('Location access is not supported by this browser.');
       return;
     }
     gpsRequestInFlight.current = true;
     setGpsLoading(true);
     setGpsError(null);
+    const maximumAge = gpsRequestAttempted.current ? 0 : 15000;
+    gpsRequestAttempted.current = true;
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         const lat = pos.coords.latitude;
         const lng = pos.coords.longitude;
+        const accuracy = Math.round(pos.coords.accuracy);
         setUserLocation({
           lat,
           lng,
           name: 'My Current Location (GPS)',
           isGPS: true,
-          accuracy: Math.round(pos.coords.accuracy),
+          accuracy,
         });
+        if (accuracy > 1000) {
+          const accuracyDescription = accuracy >= 10000
+            ? `${(accuracy / 1000).toFixed(1)} km`
+            : `${accuracy} m`;
+          setGpsError(
+            `Your browser returned an approximate location (±${accuracyDescription}). ` +
+            'Turn on precise device location and retry for accurate nearby results.'
+          );
+        }
         gpsRequestInFlight.current = false;
         setGpsLoading(false);
       },
       (err) => {
-        console.warn('GPS Error:', err);
         gpsRequestInFlight.current = false;
         setGpsLoading(false);
-        setGpsError(err.message || 'Location access denied or unavailable.');
+        const messages = {
+          1: 'Location permission is blocked. Allow location access in your browser and retry.',
+          2: 'Your device could not determine a location. Turn on device location services and retry.',
+          3: 'Location check timed out. Retry with device location services enabled.',
+        };
+        setGpsError(messages[err.code] || 'Location could not be determined. Check device location settings and retry.');
       },
-      { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 }
+      { enableHighAccuracy: true, timeout: 8000, maximumAge }
     );
   }, []);
 
@@ -263,13 +280,14 @@ export default function App() {
           />
 
           {gpsError && (
-            <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/25 bg-amber-500/10 px-4 py-2 text-xs text-amber-200">
-              <span>Could not access your location: {gpsError}. Check your browser permission and try again.</span>
+            <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/25 bg-amber-500/10 px-4 py-2 text-xs text-amber-200">
+              <span>{gpsError}</span>
               <button
                 onClick={handleGetCurrentLocation}
+                disabled={gpsLoading}
                 className="font-bold text-sky-300 underline cursor-pointer"
               >
-                Try again
+                {gpsLoading ? 'Checking…' : 'Try again'}
               </button>
             </div>
           )}
@@ -296,9 +314,15 @@ export default function App() {
                     ⛽ <strong className="text-red-400">{facilities.filter(f => f.type === 'petrol').length} Petrol Pumps</strong> loaded from KML • Divided across Indian Oil, HP, BPCL, Shell, Jio-bp & Nayara
                   </span>
                 ) : userLocation.isGPS ? (
-                  <span>
-                    📍 Live GPS Active: <strong className="text-sky-300">{userLocation.lat.toFixed(4)}, {userLocation.lng.toFixed(4)}</strong> — Distances calculated from where you are!
-                  </span>
+                  userLocation.accuracy > 1000 ? (
+                    <span>
+                      📍 Approximate GPS: <strong className="text-sky-300">{userLocation.lat.toFixed(4)}, {userLocation.lng.toFixed(4)}</strong> — nearby distances may be inaccurate (±{userLocation.accuracy >= 10000 ? `${(userLocation.accuracy / 1000).toFixed(1)} km` : `${userLocation.accuracy} m`}).
+                    </span>
+                  ) : (
+                    <span>
+                      📍 Live GPS Active: <strong className="text-sky-300">{userLocation.lat.toFixed(4)}, {userLocation.lng.toFixed(4)}</strong> — Distances calculated from where you are!
+                    </span>
+                  )
                 ) : (
                   <span>
                     Live Grid Active: <strong className="text-amber-400">{facilities.filter(f => f.type === 'ev').length} EV Stations</strong> & <strong className="text-red-400">{facilities.filter(f => f.type === 'petrol').length} Petrol Pumps</strong> loaded • Click <button onClick={handleGetCurrentLocation} disabled={gpsLoading} className="text-sky-400 underline font-bold cursor-pointer disabled:cursor-wait disabled:opacity-70">"📍 Use My Location"</button>!

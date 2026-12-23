@@ -15,6 +15,7 @@ export default function Header({
 }) {
   const nearestFacility = useMemo(() => {
     if (!Number.isFinite(userLocation?.lat) || !Number.isFinite(userLocation?.lng)) return null;
+    if (userLocation.isGPS && userLocation.accuracy > 1000) return null;
 
     return facilities.reduce((nearest, facility) => {
       if (!Number.isFinite(facility.lat) || !Number.isFinite(facility.lng)) return nearest;
@@ -29,6 +30,10 @@ export default function Header({
         : nearest;
     }, null);
   }, [facilities, userLocation]);
+  const approximateGps = userLocation?.isGPS && userLocation.accuracy > 1000;
+  const gpsAccuracyLabel = userLocation?.accuracy >= 10000
+    ? `±${(userLocation.accuracy / 1000).toFixed(1)} km`
+    : `±${userLocation?.accuracy} m`;
 
   return (
     <header className="relative w-full rounded-2xl overflow-hidden border border-amber-500/20 shadow-2xl mb-5 group">
@@ -65,7 +70,11 @@ export default function Header({
             <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-sky-300" />
             <div className="min-w-0">
               <p className="text-[9px] font-extrabold uppercase tracking-wider text-sky-200">
-                {userLocation?.isGPS ? 'Your current location · GPS' : 'Bengaluru reference location'}
+                {approximateGps
+                  ? `Approximate GPS location · ${gpsAccuracyLabel}`
+                  : userLocation?.isGPS
+                    ? 'Your current location · GPS'
+                    : 'Bengaluru reference location'}
               </p>
               <p
                 className="truncate text-xs font-semibold text-white"
@@ -78,9 +87,11 @@ export default function Header({
               <p className="text-[9px] text-gray-400">
                 {nearestFacility
                   ? `Nearest mapped address · ${nearestFacility.distanceKm.toFixed(2)} km away`
+                  : approximateGps
+                    ? 'Location accuracy is too low to identify a nearby address'
                   : 'No nearby address in the locally loaded map data'}
-                {userLocation?.isGPS && userLocation.accuracy
-                  ? ` · GPS accuracy ±${userLocation.accuracy} m`
+                {userLocation?.isGPS && userLocation.accuracy && !approximateGps
+                  ? ` · GPS accuracy ${gpsAccuracyLabel}`
                   : ''}
               </p>
             </div>
@@ -98,12 +109,14 @@ export default function Header({
                 ? 'bg-sky-950/70 border-sky-400/50 text-sky-300 hover:border-sky-300 shadow-[0_0_15px_rgba(56,189,248,0.25)]'
                 : 'bg-black/60 hover:bg-black/90 border-amber-500/30 text-amber-300 hover:border-amber-400'
             }`}
-            title="Use my current GPS location to calculate distances"
+            title={userLocation?.isGPS ? 'Check for a fresh GPS fix' : 'Use my current GPS location to calculate distances'}
           >
             <MapPin className={`w-3.5 h-3.5 ${userLocation?.isGPS ? 'text-sky-400 animate-pulse' : 'text-amber-400'}`} />
             <span>
               {gpsLoading 
                 ? 'Locating...' 
+                : approximateGps
+                  ? '📍 Approximate GPS · refresh'
                 : userLocation?.isGPS 
                   ? '📍 Live GPS Active' 
                   : '📍 Use My Location'}

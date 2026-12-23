@@ -157,7 +157,11 @@ export default function NearbyPlacesView({
               Search Bengaluru facilities around {userLocation.name || 'your location'}.
             </p>
             <p className="mt-1 text-[10px] text-gray-500">
-              {userLocation.isGPS ? 'Using your current GPS position.' : 'Using Bengaluru Central until GPS is enabled.'}
+              {!userLocation.isGPS
+                ? 'Using Bengaluru Central until GPS is enabled.'
+                : userLocation.accuracy > 1000
+                  ? `Using an approximate GPS position (±${userLocation.accuracy >= 10000 ? `${(userLocation.accuracy / 1000).toFixed(1)} km` : `${userLocation.accuracy} m`}); nearby results may be inaccurate.`
+                  : 'Using your current GPS position.'}
             </p>
           </div>
           <button
@@ -327,6 +331,8 @@ export default function NearbyPlacesView({
         onClose={() => setRouteDestination(null)}
         destination={routeDestination}
         userLocation={userLocation}
+        onGetCurrentLocation={onGetCurrentLocation}
+        gpsLoading={gpsLoading}
       />
     </div>
   );

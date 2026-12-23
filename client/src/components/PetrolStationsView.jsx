@@ -332,6 +332,8 @@ export default function PetrolStationsView({
         onClose={() => setIsRouteModalOpen(false)}
         destination={selectedStationForRoute}
         userLocation={userLocation}
+        onGetCurrentLocation={onGetCurrentLocation}
+        gpsLoading={gpsLoading}
       />
     </div>
   );

@@ -702,6 +702,8 @@ export default function BengaluruMap({
         onClose={() => setIsRouteModalOpen(false)}
         destination={selectedFacility}
         userLocation={userLocation}
+        onGetCurrentLocation={onGetCurrentLocation}
+        gpsLoading={gpsLoading}
       />
     </div>
   );

@@ -100,18 +100,7 @@ export default function EVStationsView({
   };
 
   const handleUseGPS = () => {
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          setCustomLat(pos.coords.latitude);
-          setCustomLng(pos.coords.longitude);
-          setSelectedPreset({ name: 'Live Device GPS Location', lat: pos.coords.latitude, lng: pos.coords.longitude });
-        },
-        (err) => {
-          alert('GPS location unavailable: ' + err.message);
-        }
-      );
-    }
+    onGetCurrentLocation?.();
   };
 
   return (
@@ -163,10 +152,11 @@ export default function EVStationsView({
           </div>
           <button
             onClick={handleUseGPS}
-            className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-300 text-xs font-semibold transition cursor-pointer"
+            disabled={gpsLoading}
+            className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-300 text-xs font-semibold transition cursor-pointer disabled:cursor-wait disabled:opacity-60"
           >
             <Compass className="w-3.5 h-3.5" />
-            <span>Use My Live GPS</span>
+            <span>{gpsLoading ? 'Locating…' : 'Use My Live GPS'}</span>
           </button>
         </div>
 
@@ -443,6 +433,8 @@ export default function EVStationsView({
         onClose={() => setIsRouteModalOpen(false)}
         destination={selectedRouteStation}
         userLocation={{ lat: customLat, lng: customLng, name: selectedPreset.name }}
+        onGetCurrentLocation={onGetCurrentLocation}
+        gpsLoading={gpsLoading}
       />
     </div>
   );

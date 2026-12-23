@@ -17,7 +17,9 @@ export default function GoogleRouteModal({
   isOpen, 
   onClose, 
   destination, 
-  userLocation = { lat: 12.9716, lng: 77.5946, name: 'Bengaluru Center (Vidhana Soudha)' } 
+  userLocation = { lat: 12.9716, lng: 77.5946, name: 'Bengaluru Center (Vidhana Soudha)' },
+  onGetCurrentLocation,
+  gpsLoading = false,
 }) {
   const [currentOrigin, setCurrentOrigin] = useState(userLocation);
   const [routeDetails, setRouteDetails] = useState(null);
@@ -99,18 +101,7 @@ export default function GoogleRouteModal({
   const googleMapsEmbedUrl = `https://maps.google.com/maps?saddr=${currentOrigin.lat},${currentOrigin.lng}&daddr=${destination.lat},${destination.lng}&hl=en&output=embed`;
 
   const handleUseGPS = () => {
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          setCurrentOrigin({
-            name: 'Live Device GPS',
-            lat: pos.coords.latitude,
-            lng: pos.coords.longitude,
-          });
-        },
-        (err) => alert('Could not get GPS: ' + err.message)
-      );
-    }
+    onGetCurrentLocation?.();
   };
 
   return (
@@ -224,10 +215,11 @@ export default function GoogleRouteModal({
                   <span>{currentOrigin.name}</span>
                   <button 
                     onClick={handleUseGPS}
-                    className="text-[10px] text-blue-400 hover:text-blue-300 font-bold underline flex items-center gap-0.5"
+                    disabled={gpsLoading}
+                    className="text-[10px] text-blue-400 hover:text-blue-300 font-bold underline flex items-center gap-0.5 disabled:cursor-wait disabled:opacity-60"
                   >
                     <Compass className="w-3 h-3" />
-                    <span>Use My GPS</span>
+                    <span>{gpsLoading ? 'Locating…' : 'Use My GPS'}</span>
                   </button>
                 </div>
               </div>

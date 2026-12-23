@@ -3,7 +3,6 @@ import Sidebar from './components/Sidebar';
 import Header from './components/Header';
 import StatCards from './components/StatCards';
 import BengaluruMap from './components/BengaluruMap';
-import MLInsightsCard from './components/MLInsightsCard';
 import QuickInfoCard from './components/QuickInfoCard';
 import NammaMetroCard from './components/NammaMetroCard';
 import BengaluruPlacesGrid from './components/BengaluruPlacesGrid';
@@ -12,6 +11,7 @@ import AddLocationModal from './components/AddLocationModal';
 import EVStationsView from './components/EVStationsView';
 import PetrolStationsView from './components/PetrolStationsView';
 import NearbyPlacesView from './components/NearbyPlacesView';
+import MLInsightsView from './components/MLInsightsView';
 import ProfileView from './components/ProfileView';
 import evStationsInitial from './data/ev_stations.json';
 import petrolStationsInitial from './data/petrol_stations.json';
@@ -42,19 +42,6 @@ export default function App() {
     [facilities]
   );
   const [dashboardFocusedStation, setDashboardFocusedStation] = useState(null);
-
-  const [mlData, setMlData] = useState({
-    data: [
-      { month: 'Dec', demandPercentage: 58 },
-      { month: 'Jan', demandPercentage: 66 },
-      { month: 'Feb', demandPercentage: 72 },
-      { month: 'Mar', demandPercentage: 79 },
-      { month: 'Apr', demandPercentage: 86 },
-      { month: 'May', demandPercentage: 94 },
-    ],
-    overallDemand: 82,
-    status: 'High Demand',
-  });
 
   const [quickItems, setQuickItems] = useState([
     { title: 'Nearest EV Station', name: 'BESCOM Indiranagar (1.1 km)', distance: '1.1 km', type: 'ev' },
@@ -174,16 +161,7 @@ export default function App() {
         }
       }
 
-      // 4. ML Insights
-      const mlRes = await fetch('/api/ml-insights');
-      if (mlRes.ok) {
-        const mlInsightsData = await mlRes.json();
-        if (mlInsightsData.data && mlInsightsData.data.length > 0) {
-          setMlData(mlInsightsData);
-        }
-      }
-
-      // 5. Quick info
+      // 4. Quick info
       const quickRes = await fetch('/api/quick-info');
       if (quickRes.ok) {
         const quickData = await quickRes.json();
@@ -192,7 +170,7 @@ export default function App() {
         }
       }
 
-      // 6. User Profile from MongoDB
+      // 5. User Profile from MongoDB
       const profileRes = await fetch('/api/profile');
       if (profileRes.ok) {
         const profileData = await profileRes.json();
@@ -387,6 +365,11 @@ export default function App() {
               userLocation={userLocation}
               onGetCurrentLocation={handleGetCurrentLocation}
               gpsLoading={gpsLoading}
+            />
+          ) : activeTab === 'ml' ? (
+            <MLInsightsView
+              facilities={facilities}
+              userLocation={userLocation}
             />
           ) : (
             <>

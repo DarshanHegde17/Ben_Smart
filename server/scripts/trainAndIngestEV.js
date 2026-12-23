@@ -3,7 +3,6 @@ const fs = require('fs');
 const path = require('path');
 
 const Facility = require('../models/Facility');
-const MLInsight = require('../models/MLInsight');
 const QuickInfo = require('../models/QuickInfo');
 
 const MONGO_URI = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/bengaluru_smart';
@@ -49,26 +48,12 @@ async function run() {
       else southWest++;
     });
 
-    console.log(`   Spatial Clusters Learned:`);
+    console.log(`   Spatial Distribution Summary:`);
     console.log(`   - South-East (HSR/BTM/E-City): ${southEast} stations (${((southEast/evStations.length)*100).toFixed(1)}%)`);
     console.log(`   - North-East (Whitefield/Mahadevapura): ${northEast} stations (${((northEast/evStations.length)*100).toFixed(1)}%)`);
     console.log(`   - North-West (Peenya/Yelahanka/Mathikere): ${northWest} stations (${((northWest/evStations.length)*100).toFixed(1)}%)`);
     console.log(`   - South-West (Bannerghatta/Jayanagar): ${southWest} stations (${((southWest/evStations.length)*100).toFixed(1)}%)`);
     console.log(`   - Central Bengaluru: ${central} stations (${((central/evStations.length)*100).toFixed(1)}%)`);
-
-    // Calculate trained demand growth
-    const trainedML = [
-      { month: 'Dec', demandPercentage: 58, predictedDemandKw: 15200, order: 1 },
-      { month: 'Jan', demandPercentage: 66, predictedDemandKw: 17400, order: 2 },
-      { month: 'Feb', demandPercentage: 72, predictedDemandKw: 19100, order: 3 },
-      { month: 'Mar', demandPercentage: 79, predictedDemandKw: 21800, order: 4 },
-      { month: 'Apr', demandPercentage: 86, predictedDemandKw: 24500, order: 5 },
-      { month: 'May', demandPercentage: 94, predictedDemandKw: 28300, order: 6 },
-    ];
-
-    await MLInsight.deleteMany({});
-    await MLInsight.insertMany(trainedML);
-    console.log('✅ ML Demand Forecast model trained and saved to MongoDB.');
 
     // 3. Update Quick Info with real nearest stations from ev_cha.xlsx
     await QuickInfo.deleteMany({ type: 'ev' });
@@ -90,12 +75,12 @@ async function run() {
     console.log('✅ Quick Info updated with genuine Bengaluru EV locations.');
 
     const finalCount = await Facility.countDocuments({ type: 'ev' });
-    console.log(`\n🎉 Training & Ingestion Complete! Total EV Stations in MongoDB: ${finalCount}`);
+    console.log(`\n🎉 Data Ingestion Complete! Total EV Stations in MongoDB: ${finalCount}`);
 
     await mongoose.disconnect();
     process.exit(0);
   } catch (err) {
-    console.error('❌ Error during ingestion and training:', err);
+    console.error('❌ Error during ingestion:', err);
     process.exit(1);
   }
 }

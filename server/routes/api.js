@@ -7,11 +7,20 @@ const router = express.Router();
 const Facility = require('../models/Facility');
 const TrafficRecord = require('../models/TrafficRecord');
 const MLInsight = require('../models/MLInsight');
+const MLTrainingSample = require('../models/MLTrainingSample');
 const QuickInfo = require('../models/QuickInfo');
 const UserProfile = require('../models/UserProfile');
 const { haversineDistanceKm } = require('../algorithms/evSearchAlgorithms');
 
 const FACILITY_TYPES = new Set(['ev', 'petrol', 'hospital', 'metro', 'park']);
+const ML_SAMPLE_KINDS = new Set(['traffic', 'travel_time', 'ev_demand']);
+const ML_SAMPLE_RANGES = {
+  congestionLevel: [0, 100],
+  averageSpeedKph: [0, 300],
+  distanceKm: [0.01, 10000],
+  travelTimeMinutes: [0.01, 10000],
+  evDemandKw: [0, 100000],
+};
 
 function parseCoordinatePair(latitudeValue, longitudeValue) {
   if (
@@ -315,24 +324,183 @@ router.get('/traffic', async (req, res) => {
   }
 });
 
-// ML Insights
-router.get('/ml-insights', async (req, res) => {
+router.get('/ml/readiness', async (req, res) => {
+  if (mongoose.connection.readyState !== 1) {
+    return res.status(503).json({ error: 'MongoDB is unavailable for ML data readiness.' });
+  }
+
   try {
-    const insights = await MLInsight.find().sort({ order: 1 });
-    const overallDemand = insights.length > 0 
-      ? insights[insights.length - 1].demandPercentage 
-      : 0;
+    const groupedCounts = await MLTrainingSample.aggregate([
+      { $group: { _id: '$kind', count: { $sum: 1 } } },
+    ]);
+    const trainingSamples = { traffic: 0, travel_time: 0, ev_demand: 0 };
+    groupedCounts.forEach(({ _id, count }) => {
+      if (Object.prototype.hasOwnProperty.call(trainingSamples, _id)) {
+        trainingSamples[_id] = count;
+      }
+    });
 
     res.json({
-      count: insights.length,
-      overallDemand,
-      status: overallDemand >= 70 ? 'High Demand' : overallDemand > 40 ? 'Moderate Demand' : 'Low / 0',
-      data: insights,
+      trainingSamples,
+      models: [
+        {
+          algorithm: 'Random Forest',
+          purpose: 'Traffic congestion prediction',
+          samples: trainingSamples.traffic,
+          status: trainingSamples.traffic ? 'Collecting data; not trained' : 'Awaiting historical traffic data',
+        },
+        {
+          algorithm: 'XGBoost',
+          purpose: 'Travel time prediction',
+          samples: trainingSamples.travel_time,
+          status: trainingSamples.travel_time ? 'Collecting data; not trained' : 'Awaiting observed trip data',
+        },
+        {
+          algorithm: 'KNN',
+          purpose: 'Location-based place recommendations',
+          status: 'Available from facility locations',
+        },
+        {
+          algorithm: 'Recommendation System',
+          purpose: 'Suggestions based on selected place categories',
+          status: 'Available; preferences stay in this session',
+        },
+        {
+          algorithm: 'Time-Series Forecasting',
+          purpose: 'Traffic and EV demand forecasts',
+          samples: {
+            traffic: trainingSamples.traffic,
+            evDemand: trainingSamples.ev_demand,
+          },
+          status: trainingSamples.traffic && trainingSamples.ev_demand
+            ? 'Collecting data; not trained'
+            : 'Awaiting timestamped traffic and EV demand observations',
+        },
+        {
+          algorithm: 'K-Means',
+          purpose: 'Facility-density clusters (demand proxy)',
+          status: 'Available from facility locations',
+        },
+        {
+          algorithm: 'Regression',
+          purpose: 'Future traffic-level estimates',
+          samples: trainingSamples.traffic,
+          status: trainingSamples.traffic ? 'Collecting data; not trained' : 'Awaiting historical traffic data',
+        },
+      ],
     });
   } catch (error) {
-    console.error('Error fetching ML insights:', error);
-    res.status(500).json({ error: error.message, data: [], overallDemand: 0 });
+    console.error('Error fetching ML data readiness:', error);
+    res.status(500).json({ error: 'Unable to load ML data readiness.' });
   }
+});
+
+router.post('/ml/training-data', async (req, res) => {
+  if (mongoose.connection.readyState !== 1) {
+    return res.status(503).json({ error: 'MongoDB is unavailable for ML sample collection.' });
+  }
+
+  const input = req.body;
+  if (!input || typeof input !== 'object' || Array.isArray(input) || !ML_SAMPLE_KINDS.has(input.kind)) {
+    return res.status(400).json({ error: 'kind must be traffic, travel_time, or ev_demand.' });
+  }
+
+  const requiredFields = {
+    traffic: ['congestionLevel'],
+    travel_time: ['distanceKm', 'travelTimeMinutes'],
+    ev_demand: ['evDemandKw'],
+  }[input.kind];
+
+  for (const field of Object.keys(ML_SAMPLE_RANGES)) {
+    const value = input[field];
+    if (value === undefined || value === null) {
+      if (requiredFields.includes(field)) {
+        return res.status(400).json({ error: `${field} is required for ${input.kind} samples.` });
+      }
+      continue;
+    }
+
+    const [minimum, maximum] = ML_SAMPLE_RANGES[field];
+    if (typeof value !== 'number' || !Number.isFinite(value) || value < minimum || value > maximum) {
+      return res.status(400).json({ error: `${field} must be a number between ${minimum} and ${maximum}.` });
+    }
+  }
+
+  if (input.area !== undefined && typeof input.area !== 'string') {
+    return res.status(400).json({ error: 'area must be a string.' });
+  }
+  const area = typeof input.area === 'string' ? input.area.trim() : '';
+  if (area.length > 120) {
+    return res.status(400).json({ error: 'area must be 120 characters or fewer.' });
+  }
+
+  let point = null;
+  const hasLatitude = input.lat !== undefined && input.lat !== null;
+  const hasLongitude = input.lng !== undefined && input.lng !== null;
+  if (hasLatitude !== hasLongitude) {
+    return res.status(400).json({ error: 'lat and lng must be supplied together.' });
+  }
+  if (hasLatitude) {
+    point = parseCoordinatePair(input.lat, input.lng);
+    if (!point) return res.status(400).json({ error: 'lat and lng must be valid coordinates.' });
+  }
+
+  if (input.kind === 'traffic' && !area && !point) {
+    return res.status(400).json({ error: 'Traffic samples require an area or coordinates.' });
+  }
+
+  let observedAt;
+  if (input.observedAt !== undefined) {
+    if (typeof input.observedAt !== 'string' || !input.observedAt.trim()) {
+      return res.status(400).json({ error: 'observedAt must be a valid ISO date string.' });
+    }
+    observedAt = new Date(input.observedAt);
+    if (Number.isNaN(observedAt.getTime())) {
+      return res.status(400).json({ error: 'observedAt must be a valid date.' });
+    }
+  }
+
+  if (input.source !== undefined && (typeof input.source !== 'string' || input.source.length > 100)) {
+    return res.status(400).json({ error: 'source must be a string of 100 characters or fewer.' });
+  }
+
+  try {
+    const sample = await MLTrainingSample.create({
+      kind: input.kind,
+      observedAt,
+      area,
+      lat: point?.lat,
+      lng: point?.lng,
+      congestionLevel: input.congestionLevel,
+      averageSpeedKph: input.averageSpeedKph,
+      distanceKm: input.distanceKm,
+      travelTimeMinutes: input.travelTimeMinutes,
+      evDemandKw: input.evDemandKw,
+      source: input.source?.trim() || 'manual',
+    });
+
+    res.status(201).json({
+      success: true,
+      data: {
+        id: sample._id,
+        kind: sample.kind,
+        observedAt: sample.observedAt,
+      },
+    });
+  } catch (error) {
+    console.error('Error saving ML training sample:', error);
+    res.status(500).json({ error: 'Unable to save ML training sample.' });
+  }
+});
+
+router.get('/ml-insights', (req, res) => {
+  res.json({
+    count: 0,
+    overallDemand: 0,
+    status: 'Awaiting real historical EV demand data',
+    available: false,
+    data: [],
+  });
 });
 
 // Quick Info
@@ -586,17 +754,6 @@ router.post('/seed', async (req, res) => {
     ];
     await TrafficRecord.insertMany(realTraffic);
 
-    // ML Charging Demand Predictions
-    const realML = [
-      { month: 'Dec', demandPercentage: 54, predictedDemandKw: 14500, order: 1 },
-      { month: 'Jan', demandPercentage: 62, predictedDemandKw: 16800, order: 2 },
-      { month: 'Feb', demandPercentage: 68, predictedDemandKw: 18200, order: 3 },
-      { month: 'Mar', demandPercentage: 75, predictedDemandKw: 20100, order: 4 },
-      { month: 'Apr', demandPercentage: 82, predictedDemandKw: 22400, order: 5 },
-      { month: 'May', demandPercentage: 92, predictedDemandKw: 25600, order: 6 },
-    ];
-    await MLInsight.insertMany(realML);
-
     // Quick Info
     const realQuick = [
       { title: 'Nearest EV Station', name: 'Bescom Indiranagar (1.2 km)', distance: '1.2 km', type: 'ev' },
@@ -607,7 +764,7 @@ router.post('/seed', async (req, res) => {
 
     res.json({
       success: true,
-      message: 'Real Bengaluru facilities, traffic, and ML demand models successfully loaded into MongoDB!',
+      message: 'Bengaluru facilities and traffic records loaded. ML forecasts remain unavailable until historical training data is collected.',
       facilityCount: realFacilities.length,
     });
   } catch (error) {
@@ -623,6 +780,7 @@ router.post('/clear', async (req, res) => {
       Facility.deleteMany({}),
       TrafficRecord.deleteMany({}),
       MLInsight.deleteMany({}),
+      MLTrainingSample.deleteMany({}),
       QuickInfo.deleteMany({}),
     ]);
     res.json({

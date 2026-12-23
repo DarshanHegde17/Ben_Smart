@@ -38,7 +38,7 @@ A full-stack MERN (MongoDB, Express, React, Node.js) application designed with t
     3. Seed authentic, verified Bengaluru POIs (Bescom EV Chargers in Indiranagar, Indian Oil Koramangala, Manipal Hospital HAL Old Airport Rd, Cubbon Park, Vidhana Soudha Metro, etc.).
     4. Add your own custom Bengaluru facilities directly into MongoDB.
 - **Analytics & Cards**:
-  - **ML Insights**: Predictive EV charging demand forecast bar chart.
+  - **ML Insights**: KNN-based nearby recommendations, K-Means facility-density clusters, and prediction-model readiness.
   - **Quick Info**: Real nearest facilities with live distances.
   - **Traffic Analysis**: Time-series congestion area chart (6AM to 9PM) with peak traffic tags.
   - **Infrastructure Distribution**: Real-time bar chart comparing facility distribution.
@@ -47,7 +47,7 @@ A full-stack MERN (MongoDB, Express, React, Node.js) application designed with t
 ---
 
 ## 🏗️ Tech Stack
-- **Database**: MongoDB (Mongoose models: `Facility`, `TrafficRecord`, `MLInsight`, `QuickInfo`)
+- **Database**: MongoDB (Mongoose models: `Facility`, `TrafficRecord`, `MLInsight`, `MLTrainingSample`, `QuickInfo`)
 - **Backend**: Node.js & Express.js
 - **Frontend**: React 18, Vite, Tailwind CSS, Lucide Icons, Leaflet & Recharts
 - **Language**: JavaScript (ES6+ / JSX)
@@ -99,10 +99,31 @@ npm run dev
 | `/api/facilities/nearby` | GET | Radius search with `$geoNear` (`lat`, `lng`, `radiusKm`, `category`) |
 | `/api/facilities/nearest` | GET | Nearest-place search with `$near` |
 | `/api/routes/distance` | POST | Traffic-aware Google Routes distance and duration |
+| `/api/ml/readiness` | GET | Counts training samples and reports ML model readiness |
+| `/api/ml/training-data` | POST | Collects timestamped traffic, trip-time, or EV-demand observations |
 | `/api/traffic` | GET | Hourly traffic congestion records |
-| `/api/ml-insights` | GET | Predicted EV demand trends |
+| `/api/ml-insights` | GET | Legacy-compatible empty response until real EV-demand history exists |
 | `/api/quick-info` | GET | Nearest facility distances |
 | `/api/seed` | POST | Loads authentic Bengaluru locations and records |
 | `/api/clear` | POST | Empties collections (sets all counts to 0) |
+
+### ML Training Data
+
+The ML page computes KNN recommendations and K-Means facility-density clusters from saved facility locations. These clusters are infrastructure-density proxies, not measured demand. Random Forest, XGBoost, time-series forecasting, and regression remain untrained until real historical observations are collected; existing seed/chart values are not used as training data.
+
+Submit observations to `POST /api/ml/training-data`:
+
+```json
+{
+  "kind": "traffic",
+  "observedAt": "2026-12-23T09:00:00+05:30",
+  "area": "Indiranagar",
+  "congestionLevel": 72,
+  "averageSpeedKph": 18,
+  "source": "traffic sensor"
+}
+```
+
+Supported `kind` values are `traffic` (area or coordinates and congestion level), `travel_time` (distance and observed travel duration), and `ev_demand` (measured demand in kW). Include an ISO `observedAt` timestamp for historical imports. Use `GET /api/ml/readiness` to check sample counts and model status. Samples are stored in MongoDB; they are not automatically collected or used to train models yet.
 
 Set `GOOGLE_MAPS_API_KEY` in the server process environment to enable road-distance and travel-time estimates. Enable the Google Routes API for the key and keep it server-side; do not expose it in the client. If the key is not configured, straight-line Haversine distance and the Google Maps directions link remain available. On server startup, existing facilities are backfilled with GeoJSON points and the `2dsphere` index is created.

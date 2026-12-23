@@ -1,0 +1,1190 @@
+[
+  {
+    "name": "Key Motors, Bannerghatta Road",
+    "type": "ev",
+    "address": "#215/15, Arakere Gate, Bannerghatta Main Rd, Bengaluru, Karnataka 560076",
+    "area": "Bannerghatta Road",
+    "lat": 12.889141,
+    "lng": 77.597289,
+    "status": "Operational",
+    "rating": 4.6,
+    "details": {
+      "operator": "Tata Motors (Key Motors)",
+      "chargerType": "AC Slow Charger (3.3kW)",
+      "rawTypeCode": 7,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "Volltic DCS06",
+    "type": "ev",
+    "address": "GF, 11F Salarpuria GR Tech Park, Khatha No 69/3, Mahadevapura CMC Ground-8 &10 FL, Whitefield Road, Bengaluru, Karnataka 560066",
+    "area": "Whitefield",
+    "lat": 12.984523,
+    "lng": 77.743239,
+    "status": "Operational",
+    "rating": 4.7,
+    "details": {
+      "operator": "Volltic EV",
+      "chargerType": "Fast DC Charger (CCS2 / CHAdeMO 50kW)",
+      "rawTypeCode": 13,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "Volltic DCS01",
+    "type": "ev",
+    "address": "infosys limited, Konappana Agrahara, Electronic City, Bengaluru, Karnataka 560100",
+    "area": "Electronic City",
+    "lat": 12.851903,
+    "lng": 77.666622,
+    "status": "Operational",
+    "rating": 4.8,
+    "details": {
+      "operator": "Volltic EV",
+      "chargerType": "Fast DC Charger (CCS2 / CHAdeMO 50kW)",
+      "rawTypeCode": 13,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "Volltic DCS012",
+    "type": "ev",
+    "address": "Tesco Campus Rd, Nallurhalli, Whitefield, Bengaluru, Karnataka 560066",
+    "area": "Whitefield",
+    "lat": 12.977202,
+    "lng": 77.729745,
+    "status": "Operational",
+    "rating": 4.9,
+    "details": {
+      "operator": "Volltic EV",
+      "chargerType": "Fast DC Charger (CCS2 / CHAdeMO 50kW)",
+      "rawTypeCode": 13,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "Volltic DCS015",
+    "type": "ev",
+    "address": "E-Zone Club, No, 23/24, Outer Ring Rd, Chinnapannahalli, Marathahalli, Bengaluru, Karnataka 560037",
+    "area": "Marathahalli",
+    "lat": 12.963651,
+    "lng": 77.702959,
+    "status": "Operational",
+    "rating": 4.4,
+    "details": {
+      "operator": "Volltic EV",
+      "chargerType": "Fast DC Charger (CCS2 / CHAdeMO 50kW)",
+      "rawTypeCode": 13,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "Volltic DCS017",
+    "type": "ev",
+    "address": "117 & 118, Divyasree Technopark Main Rd, EPIP Zone, Whitefield, Bengaluru, Karnataka 560066",
+    "area": "Whitefield",
+    "lat": 12.969869,
+    "lng": 77.725217,
+    "status": "Operational",
+    "rating": 4.5,
+    "details": {
+      "operator": "Volltic EV",
+      "chargerType": "Fast DC Charger (CCS2 / CHAdeMO 50kW)",
+      "rawTypeCode": 13,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "Volltic DCS02",
+    "type": "ev",
+    "address": "Prestige Tech Park, 8th Floor, Etamin Block, Marathahalli - Sarjapur Outer Ring Rd, 2, Kadubeesanahalli, Bengaluru, Karnataka 560103",
+    "area": "Marathahalli",
+    "lat": 12.943409,
+    "lng": 77.690415,
+    "status": "Operational",
+    "rating": 4.6,
+    "details": {
+      "operator": "Volltic EV",
+      "chargerType": "Fast DC Charger (CCS2 / CHAdeMO 50kW)",
+      "rawTypeCode": 13,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "Volltic DCS09",
+    "type": "ev",
+    "address": "Embassy Golf Links Business Park, Challaghatta, Bengaluru, Karnataka 560071",
+    "area": "Challaghatta",
+    "lat": 12.947248,
+    "lng": 77.644712,
+    "status": "Operational",
+    "rating": 4.7,
+    "details": {
+      "operator": "Volltic EV",
+      "chargerType": "Fast DC Charger (CCS2 / CHAdeMO 50kW)",
+      "rawTypeCode": 13,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "EESL yelahanka",
+    "type": "ev",
+    "address": "Singanayakanahalli, Bangalore, State Highway 9, Yelahanka Rd, Yelahanka, Karnataka 560064",
+    "area": "Yelahanka",
+    "lat": 13.152806,
+    "lng": 77.56897,
+    "status": "Operational",
+    "rating": 4.8,
+    "details": {
+      "operator": "EESL",
+      "chargerType": "Dual Gun Fast Charger (60kW)",
+      "rawTypeCode": 8,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "BESCOM HSR Layout",
+    "type": "ev",
+    "address": "HSR Layout Bengaluru, Karnataka - 560001",
+    "area": "HSR Layout",
+    "lat": 12.911365,
+    "lng": 77.648946,
+    "status": "Operational",
+    "rating": 4.9,
+    "details": {
+      "operator": "BESCOM",
+      "chargerType": "Bharat DC001 Fast Charger (15kW)",
+      "rawTypeCode": 15,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "BESCOM BTM Layout",
+    "type": "ev",
+    "address": "BTM Layout Bengaluru, Karnataka - 560001",
+    "area": "BTM Layout",
+    "lat": 12.916948,
+    "lng": 77.610212,
+    "status": "Operational",
+    "rating": 4.4,
+    "details": {
+      "operator": "BESCOM",
+      "chargerType": "Bharat DC001 Fast Charger (15kW)",
+      "rawTypeCode": 15,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "BESCOM Murugeshpalya",
+    "type": "ev",
+    "address": "Murugeshpalya Bengaluru, Karnataka - 560001",
+    "area": "Murugeshpalya",
+    "lat": 12.959032,
+    "lng": 77.663556,
+    "status": "Operational",
+    "rating": 4.5,
+    "details": {
+      "operator": "BESCOM",
+      "chargerType": "Bharat DC001 Fast Charger (15kW)",
+      "rawTypeCode": 15,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "BESCOM Indiranagar",
+    "type": "ev",
+    "address": "Bengaluru, Karnataka 560001",
+    "area": "Indiranagar",
+    "lat": 12.964421,
+    "lng": 77.644132,
+    "status": "Operational",
+    "rating": 4.6,
+    "details": {
+      "operator": "BESCOM",
+      "chargerType": "Bharat DC001 Fast Charger (15kW)",
+      "rawTypeCode": 15,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "BESCOM Katriguppe",
+    "type": "ev",
+    "address": "Katriguppe, Bengaluru, Karnataka - 560001",
+    "area": "Katriguppe",
+    "lat": 12.926063,
+    "lng": 77.547841,
+    "status": "Operational",
+    "rating": 4.7,
+    "details": {
+      "operator": "BESCOM",
+      "chargerType": "Bharat DC001 Fast Charger (15kW)",
+      "rawTypeCode": 15,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "BESCOM Byatarayanapura",
+    "type": "ev",
+    "address": "Byatarayanapura, Bengaluru, Karnataka - 560001",
+    "area": "Byatarayanapura",
+    "lat": 12.949808,
+    "lng": 77.540762,
+    "status": "Operational",
+    "rating": 4.8,
+    "details": {
+      "operator": "BESCOM",
+      "chargerType": "Bharat DC001 Fast Charger (15kW)",
+      "rawTypeCode": 15,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "BESCOM Corporate Office",
+    "type": "ev",
+    "address": "Nunegundlapalli, Ambedkar Veedhi, Bengaluru, Karnataka 560001",
+    "area": "Bengaluru Central",
+    "lat": 12.976107,
+    "lng": 77.58824,
+    "status": "Operational",
+    "rating": 4.9,
+    "details": {
+      "operator": "BESCOM",
+      "chargerType": "Bharat DC001 Fast Charger (15kW)",
+      "rawTypeCode": 15,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "BESCOM Mahadevpura",
+    "type": "ev",
+    "address": "Mahadevpura, Bengaluru, Karnataka - 560001",
+    "area": "Bengaluru Central",
+    "lat": 12.994702,
+    "lng": 77.700205,
+    "status": "Operational",
+    "rating": 4.4,
+    "details": {
+      "operator": "BESCOM",
+      "chargerType": "Bharat DC001 Fast Charger (15kW)",
+      "rawTypeCode": 15,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "BESCOM Banaswadi",
+    "type": "ev",
+    "address": "Banaswadi, Bengaluru, Karnataka - 560001",
+    "area": "Banaswadi",
+    "lat": 13.020233,
+    "lng": 77.640923,
+    "status": "Operational",
+    "rating": 4.5,
+    "details": {
+      "operator": "BESCOM",
+      "chargerType": "Bharat DC001 Fast Charger (15kW)",
+      "rawTypeCode": 15,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "Jai Hanuman Indian Oil Petrol Pump",
+    "type": "ev",
+    "address": "Jai Hanuman Service Station, Indian Oil Petrol Pump, No 82/1, Nagawara Main Road, Nagawara",
+    "area": "Bengaluru Central",
+    "lat": 13.04139,
+    "lng": 77.62059,
+    "status": "Operational",
+    "rating": 4.6,
+    "details": {
+      "operator": "Private Network",
+      "chargerType": "Dual Gun Fast Charger (60kW)",
+      "rawTypeCode": 8,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "BESCOM Mathikere",
+    "type": "ev",
+    "address": "Mathikere  Bengaluru, Karnataka - 560001",
+    "area": "Mathikere",
+    "lat": 13.037895,
+    "lng": 77.55769,
+    "status": "Operational",
+    "rating": 4.7,
+    "details": {
+      "operator": "BESCOM",
+      "chargerType": "Bharat DC001 Fast Charger (15kW)",
+      "rawTypeCode": 15,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "BESCOM Yalhanka",
+    "type": "ev",
+    "address": "Yalhanka Bengaluru, Karnataka - 560001",
+    "area": "Yelahanka",
+    "lat": 13.095602,
+    "lng": 77.594068,
+    "status": "Operational",
+    "rating": 4.8,
+    "details": {
+      "operator": "BESCOM",
+      "chargerType": "Bharat DC001 Fast Charger (15kW)",
+      "rawTypeCode": 15,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "Fuel Zone -Indian Oil Petrol Pump",
+    "type": "ev",
+    "address": "Fuel Zone RO, Bharti Nagar, Hunasamaranahalli, Bengalurum Karnataka - 560045",
+    "area": "Bengaluru Central",
+    "lat": 13.14069,
+    "lng": 77.617988,
+    "status": "Operational",
+    "rating": 4.9,
+    "details": {
+      "operator": "Private Network",
+      "chargerType": "Dual Gun Fast Charger (60kW)",
+      "rawTypeCode": 8,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "BESCOM HSR LAYOUT",
+    "type": "ev",
+    "address": "HSR LAYOUT,BENGALURU,KARNATAKA 560001",
+    "area": "HSR Layout",
+    "lat": 12.911624,
+    "lng": 77.648997,
+    "status": "Operational",
+    "rating": 4.4,
+    "details": {
+      "operator": "BESCOM",
+      "chargerType": "Type 2 AC Fast Charger (22kW)",
+      "rawTypeCode": 16,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "BESCOM BTM LAYOUT",
+    "type": "ev",
+    "address": "u00a016th Main, 100ft Ring Road, BTM 1st stage, Opp. Advitha Petrol Bunk, Bengaluru, Karnataka 560076",
+    "area": "BTM Layout",
+    "lat": 12.918954,
+    "lng": 77.612476,
+    "status": "Operational",
+    "rating": 4.5,
+    "details": {
+      "operator": "BESCOM",
+      "chargerType": "Type 2 AC Fast Charger (22kW)",
+      "rawTypeCode": 16,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "BESCOM KATRIGUPPE",
+    "type": "ev",
+    "address": "KATRIGUPPE,BENGALURU,KARNATAKA 560001",
+    "area": "Katriguppe",
+    "lat": 12.93068,
+    "lng": 77.576627,
+    "status": "Operational",
+    "rating": 4.6,
+    "details": {
+      "operator": "BESCOM",
+      "chargerType": "Type 2 AC Fast Charger (22kW)",
+      "rawTypeCode": 16,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "BESCOM BYATARAYANAPURA",
+    "type": "ev",
+    "address": "BYATARAYANAPURA,BENGALURU,KARNATAKA 560001",
+    "area": "Byatarayanapura",
+    "lat": 12.949976,
+    "lng": 77.540718,
+    "status": "Operational",
+    "rating": 4.7,
+    "details": {
+      "operator": "BESCOM",
+      "chargerType": "Type 2 AC Fast Charger (22kW)",
+      "rawTypeCode": 16,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "BESCOM MURUGESHPALAYA",
+    "type": "ev",
+    "address": "MURUGESHPALYA,ENGALURU,KARNATAKA 560001",
+    "area": "Murugeshpalya",
+    "lat": 12.958984,
+    "lng": 77.664403,
+    "status": "Operational",
+    "rating": 4.8,
+    "details": {
+      "operator": "BESCOM",
+      "chargerType": "Type 2 AC Fast Charger (22kW)",
+      "rawTypeCode": 16,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "BESCOM INDIRANAGAR",
+    "type": "ev",
+    "address": "HAL 2nd Stage, Kodihalli, Bengaluru, Karnataka 560008",
+    "area": "Indiranagar",
+    "lat": 12.964959,
+    "lng": 77.644235,
+    "status": "Operational",
+    "rating": 4.9,
+    "details": {
+      "operator": "BESCOM",
+      "chargerType": "Type 2 AC Fast Charger (22kW)",
+      "rawTypeCode": 16,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "BBMP CORPORATION OFFICE",
+    "type": "ev",
+    "address": "29, Temple Rd, M S K Nagar, Yesvantpur Industrial Suburb, Yeswanthpur, Bengaluru, Karnataka 560022",
+    "area": "Bengaluru Central",
+    "lat": 13.024254,
+    "lng": 77.536719,
+    "status": "Operational",
+    "rating": 4.4,
+    "details": {
+      "operator": "BBMP Corporation",
+      "chargerType": "Type 2 AC Fast Charger (22kW)",
+      "rawTypeCode": 16,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "SHIVAJINAGAR TTMC",
+    "type": "ev",
+    "address": "Bengaluru, Karnataka 562123",
+    "area": "Shivajinagar",
+    "lat": 13.066895,
+    "lng": 77.44431,
+    "status": "Operational",
+    "rating": 4.5,
+    "details": {
+      "operator": "BMTC TTMC",
+      "chargerType": "Type 2 AC Fast Charger (22kW)",
+      "rawTypeCode": 16,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "BESCOM BANASWADI",
+    "type": "ev",
+    "address": "301-305, 5th D Main Rd, HRBR Layout 2nd Block, HRBR Layout, Kalyan Nagar, Bengaluru, Karnataka 560043",
+    "area": "Banaswadi",
+    "lat": 13.02043,
+    "lng": 77.640934,
+    "status": "Operational",
+    "rating": 4.6,
+    "details": {
+      "operator": "BESCOM",
+      "chargerType": "Type 2 AC Fast Charger (22kW)",
+      "rawTypeCode": 16,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "BESCOM MAHADEVAPURA",
+    "type": "ev",
+    "address": "ITPL Main Rd, Vigneshwar Nagar, Devasandra Industrial Estate, Krishnarajapura, Bengaluru, Karnataka 560048",
+    "area": "Mahadevapura",
+    "lat": 12.994936,
+    "lng": 77.699245,
+    "status": "Operational",
+    "rating": 4.7,
+    "details": {
+      "operator": "BESCOM",
+      "chargerType": "Type 2 AC Fast Charger (22kW)",
+      "rawTypeCode": 16,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "BESCOM YALHANKA",
+    "type": "ev",
+    "address": "SUGAPPA LAYOUT,EAST COLONY,YELAHANKA",
+    "area": "Yelahanka",
+    "lat": 13.095965,
+    "lng": 77.594526,
+    "status": "Operational",
+    "rating": 4.8,
+    "details": {
+      "operator": "BESCOM",
+      "chargerType": "Type 2 AC Fast Charger (22kW)",
+      "rawTypeCode": 16,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "BESCOM JALAHALLI",
+    "type": "ev",
+    "address": "JALAHALLI O &M ,NEAR POLICE STATION,HMT GROUND,BANGALORE",
+    "area": "Jalahalli",
+    "lat": 13.053354,
+    "lng": 77.543227,
+    "status": "Operational",
+    "rating": 4.9,
+    "details": {
+      "operator": "BESCOM",
+      "chargerType": "Type 2 AC Fast Charger (22kW)",
+      "rawTypeCode": 16,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "BESCOM MATHIKERE",
+    "type": "ev",
+    "address": "MATHIKERE,BENGALURU,KARNATAKA 560001",
+    "area": "Mathikere",
+    "lat": 13.038239,
+    "lng": 77.557751,
+    "status": "Operational",
+    "rating": 4.4,
+    "details": {
+      "operator": "BESCOM",
+      "chargerType": "Type 2 AC Fast Charger (22kW)",
+      "rawTypeCode": 16,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "BESCOM -PEENYA SRS O&M",
+    "type": "ev",
+    "address": "SRS Rd, Yeshwanthpur Suburb II Stage, Yesvanpur Surburb, Peenya, Bengaluru, Karnataka 560058",
+    "area": "Peenya",
+    "lat": 13.032111,
+    "lng": 77.527483,
+    "status": "Operational",
+    "rating": 4.5,
+    "details": {
+      "operator": "BESCOM",
+      "chargerType": "Type 2 AC Fast Charger (22kW)",
+      "rawTypeCode": 16,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "VR MALL WHITEFIELD",
+    "type": "ev",
+    "address": "Whitefield Main Road,Mahadevapura,Bengaluru,Karnataka 560048",
+    "area": "Whitefield",
+    "lat": 12.996362,
+    "lng": 77.695802,
+    "status": "Operational",
+    "rating": 4.6,
+    "details": {
+      "operator": "Private Network",
+      "chargerType": "Standard EV Charger (Fast AC/DC)",
+      "rawTypeCode": null,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "THE FORUM MALL",
+    "type": "ev",
+    "address": "B1-12,Parking,Hosur road,Koramangala,Bengaluru,Karnataka 560095",
+    "area": "Koramangala",
+    "lat": 12.934801,
+    "lng": 77.610918,
+    "status": "Operational",
+    "rating": 4.7,
+    "details": {
+      "operator": "Private Network",
+      "chargerType": "Commercial AC EVSE",
+      "rawTypeCode": 11,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "Hotel Kadamba",
+    "type": "ev",
+    "address": "Hotel Kadamba Veg, 272/2, Nice Road Junction, Bangalore, SH17, Bengaluru, Karnataka 560060",
+    "area": "Bengaluru Central",
+    "lat": 12.901963,
+    "lng": 77.468995,
+    "status": "Operational",
+    "rating": 4.8,
+    "details": {
+      "operator": "Private Network",
+      "chargerType": "Commercial AC EVSE",
+      "rawTypeCode": 11,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "THE FORUM MALL",
+    "type": "ev",
+    "address": "B1-12,Parking,Hosur road,Koramangala,Bengaluru,Karnataka 560095",
+    "area": "Koramangala",
+    "lat": 12.934801,
+    "lng": 77.610918,
+    "status": "Operational",
+    "rating": 4.9,
+    "details": {
+      "operator": "Private Network",
+      "chargerType": "Commercial AC EVSE",
+      "rawTypeCode": 11,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "Hotel Kadamba",
+    "type": "ev",
+    "address": "Hotel Kadamba Veg, 272/2, Nice Road Junction, Bangalore, SH17, Bengaluru, Karnataka 560060",
+    "area": "Bengaluru Central",
+    "lat": 12.901963,
+    "lng": 77.468995,
+    "status": "Operational",
+    "rating": 4.4,
+    "details": {
+      "operator": "Private Network",
+      "chargerType": "Commercial AC EVSE",
+      "rawTypeCode": 11,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "MG BENGALURU",
+    "type": "ev",
+    "address": "195/6/2,WARD NO 192,BHARATENA AGRAHARA,LAVA KUSHA NAGAR,HOSUR ROAD,KARNATAKA 560100 BENGALURU",
+    "area": "Bengaluru Central",
+    "lat": 12.865032,
+    "lng": 77.657853,
+    "status": "Operational",
+    "rating": 4.5,
+    "details": {
+      "operator": "Private Network",
+      "chargerType": "Ultra Fast DC Hub (100kW+)",
+      "rawTypeCode": 20,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "BESCOM HSR LAYOUT",
+    "type": "ev",
+    "address": "HSR LAYOUT,BENGALURU,KARNATAKA 560001",
+    "area": "HSR Layout",
+    "lat": 12.911624,
+    "lng": 77.648997,
+    "status": "Operational",
+    "rating": 4.6,
+    "details": {
+      "operator": "BESCOM",
+      "chargerType": "Bharat DC001 Fast Charger (15kW)",
+      "rawTypeCode": 15,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "BESCOM BTM LAYOUT",
+    "type": "ev",
+    "address": "u00c2u00a016th Main, 100ft Ring Road, BTM 1st stage, Opp. Advitha Petrol Bunk, Bengaluru, Karnataka 560076",
+    "area": "BTM Layout",
+    "lat": 12.918954,
+    "lng": 77.612476,
+    "status": "Operational",
+    "rating": 4.7,
+    "details": {
+      "operator": "BESCOM",
+      "chargerType": "Bharat DC001 Fast Charger (15kW)",
+      "rawTypeCode": 15,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "BESCOM KATRIGUPPE",
+    "type": "ev",
+    "address": "KATRIGUPPE,BENGALURU,KARNATAKA 560001",
+    "area": "Katriguppe",
+    "lat": 12.93068,
+    "lng": 77.576627,
+    "status": "Operational",
+    "rating": 4.8,
+    "details": {
+      "operator": "BESCOM",
+      "chargerType": "Bharat DC001 Fast Charger (15kW)",
+      "rawTypeCode": 15,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "BESCOM BYATARAYANAPURA",
+    "type": "ev",
+    "address": "BYATARAYANAPURA,BENGALURU,KARNATAKA 560001",
+    "area": "Byatarayanapura",
+    "lat": 12.949976,
+    "lng": 77.540718,
+    "status": "Operational",
+    "rating": 4.9,
+    "details": {
+      "operator": "BESCOM",
+      "chargerType": "Bharat DC001 Fast Charger (15kW)",
+      "rawTypeCode": 15,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "BESCOM MURUGESHPALAYA",
+    "type": "ev",
+    "address": "MURUGESHPALYA,ENGALURU,KARNATAKA 560001",
+    "area": "Murugeshpalya",
+    "lat": 12.958984,
+    "lng": 77.664403,
+    "status": "Operational",
+    "rating": 4.4,
+    "details": {
+      "operator": "BESCOM",
+      "chargerType": "Bharat DC001 Fast Charger (15kW)",
+      "rawTypeCode": 15,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "BESCOM INDIRANAGAR",
+    "type": "ev",
+    "address": "HAL 2nd Stage, Kodihalli, Bengaluru, Karnataka 560008",
+    "area": "Indiranagar",
+    "lat": 12.964959,
+    "lng": 77.644235,
+    "status": "Operational",
+    "rating": 4.5,
+    "details": {
+      "operator": "BESCOM",
+      "chargerType": "Bharat DC001 Fast Charger (15kW)",
+      "rawTypeCode": 15,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "BBMP CORPORATION OFFICE",
+    "type": "ev",
+    "address": "29, Temple Rd, M S K Nagar, Yesvantpur Industrial Suburb, Yeswanthpur, Bengaluru, Karnataka 560022",
+    "area": "Bengaluru Central",
+    "lat": 13.024254,
+    "lng": 77.536719,
+    "status": "Operational",
+    "rating": 4.6,
+    "details": {
+      "operator": "BBMP Corporation",
+      "chargerType": "Bharat DC001 Fast Charger (15kW)",
+      "rawTypeCode": 15,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "SHIVAJINAGAR TTMC",
+    "type": "ev",
+    "address": "Bengaluru, Karnataka 562123",
+    "area": "Shivajinagar",
+    "lat": 13.066895,
+    "lng": 77.44431,
+    "status": "Operational",
+    "rating": 4.7,
+    "details": {
+      "operator": "BMTC TTMC",
+      "chargerType": "Bharat DC001 Fast Charger (15kW)",
+      "rawTypeCode": 15,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "BESCOM BANASWADI",
+    "type": "ev",
+    "address": "301-305, 5th D Main Rd, HRBR Layout 2nd Block, HRBR Layout, Kalyan Nagar, Bengaluru, Karnataka 560043",
+    "area": "Banaswadi",
+    "lat": 13.02043,
+    "lng": 77.640934,
+    "status": "Operational",
+    "rating": 4.8,
+    "details": {
+      "operator": "BESCOM",
+      "chargerType": "Bharat DC001 Fast Charger (15kW)",
+      "rawTypeCode": 15,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "BESCOM MAHADEVAPURA",
+    "type": "ev",
+    "address": "ITPL Main Rd, Vigneshwar Nagar, Devasandra Industrial Estate, Krishnarajapura, Bengaluru, Karnataka 560048",
+    "area": "Mahadevapura",
+    "lat": 12.994936,
+    "lng": 77.699245,
+    "status": "Operational",
+    "rating": 4.9,
+    "details": {
+      "operator": "BESCOM",
+      "chargerType": "Bharat DC001 Fast Charger (15kW)",
+      "rawTypeCode": 15,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "BESCOM YALHANKA",
+    "type": "ev",
+    "address": "SUGAPPA LAYOUT,EAST COLONY,YELAHANKA",
+    "area": "Yelahanka",
+    "lat": 13.095965,
+    "lng": 77.594526,
+    "status": "Operational",
+    "rating": 4.4,
+    "details": {
+      "operator": "BESCOM",
+      "chargerType": "Bharat DC001 Fast Charger (15kW)",
+      "rawTypeCode": 15,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "BESCOM JALAHALLI",
+    "type": "ev",
+    "address": "JALAHALLI O &M ,NEAR POLICE STATION,HMT GROUND,BANGALORE",
+    "area": "Jalahalli",
+    "lat": 13.053354,
+    "lng": 77.543227,
+    "status": "Operational",
+    "rating": 4.5,
+    "details": {
+      "operator": "BESCOM",
+      "chargerType": "Bharat DC001 Fast Charger (15kW)",
+      "rawTypeCode": 15,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "BESCOM MATHIKERE",
+    "type": "ev",
+    "address": "MATHIKERE,BENGALURU,KARNATAKA 560001",
+    "area": "Mathikere",
+    "lat": 13.038239,
+    "lng": 77.557751,
+    "status": "Operational",
+    "rating": 4.6,
+    "details": {
+      "operator": "BESCOM",
+      "chargerType": "Bharat DC001 Fast Charger (15kW)",
+      "rawTypeCode": 15,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "BESCOM -PEENYA SRS O&M",
+    "type": "ev",
+    "address": "SRS Rd, Yeshwanthpur Suburb II Stage, Yesvanpur Surburb, Peenya, Bengaluru, Karnataka 560058",
+    "area": "Peenya",
+    "lat": 13.032111,
+    "lng": 77.527483,
+    "status": "Operational",
+    "rating": 4.7,
+    "details": {
+      "operator": "BESCOM",
+      "chargerType": "Bharat DC001 Fast Charger (15kW)",
+      "rawTypeCode": 15,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "Adishakti, Veeranpalya",
+    "type": "ev",
+    "address": "#56, Opposite Lumbini Gardens, Veeranna Palya Ring Road , Veeranna Palya, Arabic College Post, Bengaluru, Karnataka - 560045",
+    "area": "Bengaluru Central",
+    "lat": 13.04279,
+    "lng": 77.6093,
+    "status": "Operational",
+    "rating": 4.8,
+    "details": {
+      "operator": "Private Network",
+      "chargerType": "AC Slow Charger (3.3kW)",
+      "rawTypeCode": 7,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "AB Infra Limited, old MIDC",
+    "type": "ev",
+    "address": "No.46, 10th Cross Rd, West of Chord Road 2nd Stage, West of Chord Road, IInd Stage, Basaveshwar Nagar, Bengaluru, Karnataka 560079",
+    "area": "Bengaluru Central",
+    "lat": 12.99929,
+    "lng": 77.54963,
+    "status": "Operational",
+    "rating": 4.9,
+    "details": {
+      "operator": "Private Network",
+      "chargerType": "AC Slow Charger (3.3kW)",
+      "rawTypeCode": 7,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "Key Motors, Kanakapura",
+    "type": "ev",
+    "address": "No 71/1A & 71/7, Jaraganahalli Village Opp Temple Tree Apartment, Kanakapura Rd, Manjunath Garden, JP Nagar Phase 6, J. P. Nagar, Bengaluru, Karnataka 560078",
+    "area": "Bengaluru Central",
+    "lat": 12.90392,
+    "lng": 77.57349,
+    "status": "Operational",
+    "rating": 4.4,
+    "details": {
+      "operator": "Tata Motors (Key Motors)",
+      "chargerType": "AC Slow Charger (3.3kW)",
+      "rawTypeCode": 7,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "Ginger Whitefield, SAP Labs Rd",
+    "type": "ev",
+    "address": "128, EPIP Phase II, &, SAP Labs Rd, Opp. KTPO, EPIP Zone, Whitefield, Bengaluru, Karnataka 560066",
+    "area": "Whitefield",
+    "lat": 12.97692,
+    "lng": 77.71861,
+    "status": "Operational",
+    "rating": 4.5,
+    "details": {
+      "operator": "Private Network",
+      "chargerType": "AC Slow Charger (3.3kW)",
+      "rawTypeCode": 7,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "Ginger Koramangala, Domlur",
+    "type": "ev",
+    "address": "Inner Ring Road, Opp. Maruthi Infotech Koramangala, 100 Feet Rd, Krishna Reddy Layout, Amarjyoti Layout, Domlur, Bengaluru, Karnataka 560071",
+    "area": "Koramangala",
+    "lat": 12.95234,
+    "lng": 77.63997,
+    "status": "Operational",
+    "rating": 4.6,
+    "details": {
+      "operator": "Private Network",
+      "chargerType": "AC Slow Charger (3.3kW)",
+      "rawTypeCode": 7,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "Prerna Motors, Kudlugate",
+    "type": "ev",
+    "address": "NO.55, HOSUR MAIN ROAD, KUDLUGATE, HONGASANDRA, NEXT TO OZONE TECH PARK, Kudlu Gate, Garebhavipalya, Garvebhavi Palya, Bengaluru, Karnataka 560068",
+    "area": "Bengaluru Central",
+    "lat": 12.89083,
+    "lng": 77.63821,
+    "status": "Operational",
+    "rating": 4.7,
+    "details": {
+      "operator": "Private Network",
+      "chargerType": "AC Slow Charger (3.3kW)",
+      "rawTypeCode": 7,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "KHT, Whitefield",
+    "type": "ev",
+    "address": "No. 736, Vijayalakshmi Square, Kundalahalli Main Road, , Bengaluru, Karnataka - 560 066",
+    "area": "Whitefield",
+    "lat": 12.96684,
+    "lng": 77.71657,
+    "status": "Operational",
+    "rating": 4.8,
+    "details": {
+      "operator": "Private Network",
+      "chargerType": "AC Slow Charger (3.3kW)",
+      "rawTypeCode": 7,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "Kropex, Electronics City",
+    "type": "ev",
+    "address": "No 49/1, Hosur Main Road, Singasandra, Bangalore Urban, Bengaluru, Karnataka - 560068",
+    "area": "Bengaluru Central",
+    "lat": 12.872053,
+    "lng": 77.651174,
+    "status": "Operational",
+    "rating": 4.9,
+    "details": {
+      "operator": "Private Network",
+      "chargerType": "AC Slow Charger (3.3kW)",
+      "rawTypeCode": 7,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "Key Motors, Bannerghatta Road",
+    "type": "ev",
+    "address": "#215/15, Arakere Gate, Bannerghatta Main Rd, Bengaluru, Karnataka 560076",
+    "area": "Bannerghatta Road",
+    "lat": 12.889141,
+    "lng": 77.597289,
+    "status": "Operational",
+    "rating": 4.4,
+    "details": {
+      "operator": "Tata Motors (Key Motors)",
+      "chargerType": "AC Slow Charger (3.3kW)",
+      "rawTypeCode": 7,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  },
+  {
+    "name": "Click Hotel, Sadahalli",
+    "type": "ev",
+    "address": "35, Down Town Park 1. Sadahalli Main Gate. Shittigere Village. Bangalore North Taluka, 562157",
+    "area": "Bengaluru Central",
+    "lat": 13.192134,
+    "lng": 77.646586,
+    "status": "Operational",
+    "rating": 4.5,
+    "details": {
+      "operator": "Private Network",
+      "chargerType": "AC Slow Charger (3.3kW)",
+      "rawTypeCode": 7,
+      "state": "Karnataka",
+      "city": "Bengaluru",
+      "sourceFile": "ev_cha.xlsx"
+    }
+  }
+]

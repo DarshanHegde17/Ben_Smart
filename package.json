@@ -1,0 +1,27 @@
+{
+  "name": "bengaluru-smart-dashboard",
+  "version": "1.0.0",
+  "description": "Bengaluru Smart City Live Grid - MERN Stack Dashboard",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "server": "node --watch server/index.js",
+    "client": "npm --prefix client run dev",
+    "build": "npm --prefix client run build"
+  },
+  "keywords": [
+    "mern",
+    "mongodb",
+    "express",
+    "react",
+    "bengaluru",
+    "smart-city",
+    "leaflet",
+    "google-maps"
+  ],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "concurrently": "^10.0.7"
+  }
+}

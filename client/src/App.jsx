@@ -1,0 +1,465 @@
+import React, { useCallback, useMemo, useRef, useState, useEffect } from 'react';
+import Sidebar from './components/Sidebar';
+import Header from './components/Header';
+import StatCards from './components/StatCards';
+import BengaluruMap from './components/BengaluruMap';
+import MLInsightsCard from './components/MLInsightsCard';
+import QuickInfoCard from './components/QuickInfoCard';
+import NammaMetroCard from './components/NammaMetroCard';
+import BengaluruPlacesGrid from './components/BengaluruPlacesGrid';
+import DataControlModal from './components/DataControlModal';
+import AddLocationModal from './components/AddLocationModal';
+import EVStationsView from './components/EVStationsView';
+import PetrolStationsView from './components/PetrolStationsView';
+import NearbyPlacesView from './components/NearbyPlacesView';
+import ProfileView from './components/ProfileView';
+import evStationsInitial from './data/ev_stations.json';
+import petrolStationsInitial from './data/petrol_stations.json';
+
+export default function App() {
+  const [activeTab, setActiveTab] = useState('dashboard');
+
+  // Preloaded authentic 66 EV stations and 30 Petrol Pumps from KML
+  const initialEvCount = Array.isArray(evStationsInitial) ? evStationsInitial.length : 66;
+  const initialPetrolCount = Array.isArray(petrolStationsInitial) ? petrolStationsInitial.length : 30;
+  const initialAllFacilities = [...(evStationsInitial || []), ...(petrolStationsInitial || [])];
+
+  // Backend state initialized with authentic counts
+  const [stats, setStats] = useState({
+    evStations: initialEvCount,
+    petrolPumps: initialPetrolCount,
+    trafficStatus: 'Moderate',
+    trafficAvgSpeed: 24,
+    hospitals: 0,
+    greenSpaces: 0,
+    totalFacilities: initialEvCount + initialPetrolCount,
+    isZeroState: false,
+  });
+
+  const [facilities, setFacilities] = useState(initialAllFacilities);
+  const evFacilities = useMemo(
+    () => facilities.filter((facility) => facility.type === 'ev'),
+    [facilities]
+  );
+  const [dashboardFocusedStation, setDashboardFocusedStation] = useState(null);
+
+  const [mlData, setMlData] = useState({
+    data: [
+      { month: 'Dec', demandPercentage: 58 },
+      { month: 'Jan', demandPercentage: 66 },
+      { month: 'Feb', demandPercentage: 72 },
+      { month: 'Mar', demandPercentage: 79 },
+      { month: 'Apr', demandPercentage: 86 },
+      { month: 'May', demandPercentage: 94 },
+    ],
+    overallDemand: 82,
+    status: 'High Demand',
+  });
+
+  const [quickItems, setQuickItems] = useState([
+    { title: 'Nearest EV Station', name: 'BESCOM Indiranagar (1.1 km)', distance: '1.1 km', type: 'ev' },
+    { title: 'Nearest Tech Hub EV', name: 'Volltic EGL Business Park (1.8 km)', distance: '1.8 km', type: 'ev' },
+    { title: 'Nearest Petrol Pump', name: 'Indian Oil Koramangala (1.5 km)', distance: '1.5 km', type: 'petrol' },
+  ]);
+
+  const [dbStatus, setDbStatus] = useState('Connected');
+
+  // Live GPS User Location State
+  const [userLocation, setUserLocation] = useState({
+    lat: 12.9716,
+    lng: 77.5946,
+    name: 'Bengaluru Central (Vidhana Soudha)',
+    isGPS: false,
+    accuracy: null,
+  });
+  const [gpsLoading, setGpsLoading] = useState(false);
+  const [gpsError, setGpsError] = useState(null);
+  const initialLocationRequestStarted = useRef(false);
+  const gpsRequestInFlight = useRef(false);
+
+  // Admin User Profile State (Synchronized with MongoDB)
+  const [profile, setProfile] = useState({
+    name: 'Darshan R',
+    role: 'Senior Smart City Operations Director',
+    designation: 'Bengaluru BBMP Admin',
+    department: 'BBMP & BESCOM Smart Mobility Command',
+    badgeId: 'KA-BBMP-2026-EV09',
+    email: 'admin.smartcity@bbmp.gov.in',
+    phone: '+91 98450 12345',
+    officeLocation: 'BBMP Head Office, Corporation Circle, Nrupathunga Rd, Bengaluru',
+    homeLocality: 'Indiranagar, Bengaluru',
+    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80',
+    evVehicle: {
+      model: 'Tata Nexon EV Max',
+      battery: '40.5 kWh (Lithium-ion)',
+      port: 'CCS2 Fast DC & Type 2 AC',
+      favoriteStation: 'BESCOM Indiranagar Hub',
+    },
+    algorithmPreferences: {
+      defaultAlgo: '2D Spatial KD-Tree',
+      defaultMode: 'Balanced Best',
+      defaultMap: 'Google Maps Roadmap',
+    },
+  });
+
+  // Trigger GPS Geolocation
+  const handleGetCurrentLocation = useCallback(() => {
+    if (gpsRequestInFlight.current) return;
+    if (!navigator.geolocation) {
+      setGpsError('Geolocation is not supported by your browser.');
+      return;
+    }
+    gpsRequestInFlight.current = true;
+    setGpsLoading(true);
+    setGpsError(null);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        setUserLocation({
+          lat,
+          lng,
+          name: 'My Current Location (GPS)',
+          isGPS: true,
+          accuracy: Math.round(pos.coords.accuracy),
+        });
+        gpsRequestInFlight.current = false;
+        setGpsLoading(false);
+      },
+      (err) => {
+        console.warn('GPS Error:', err);
+        gpsRequestInFlight.current = false;
+        setGpsLoading(false);
+        setGpsError(err.message || 'Location access denied or unavailable.');
+      },
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 }
+    );
+  }, []);
+
+  useEffect(() => {
+    if (initialLocationRequestStarted.current) return;
+    initialLocationRequestStarted.current = true;
+    handleGetCurrentLocation();
+  }, [handleGetCurrentLocation]);
+
+  // Modals
+  const [isDataModalOpen, setIsDataModalOpen] = useState(false);
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+
+  // Fetch all live data from Express backend & MongoDB
+  const fetchDashboardData = async () => {
+    try {
+      // 1. Health & DB status
+      const healthRes = await fetch('/api/health');
+      if (healthRes.ok) {
+        const health = await healthRes.json();
+        setDbStatus(health.database || 'Connected');
+      }
+
+      // 2. Facilities
+      const facRes = await fetch('/api/facilities');
+      if (facRes.ok) {
+        const facData = await facRes.json();
+        if (facData.data && facData.data.length > 0) {
+          setFacilities(facData.data);
+        }
+      }
+
+      // 3. Stats
+      const statsRes = await fetch('/api/stats');
+      if (statsRes.ok) {
+        const statsData = await statsRes.json();
+        if (statsData.evStations > 0 || statsData.totalFacilities > 0) {
+          setStats(statsData);
+        }
+      }
+
+      // 4. ML Insights
+      const mlRes = await fetch('/api/ml-insights');
+      if (mlRes.ok) {
+        const mlInsightsData = await mlRes.json();
+        if (mlInsightsData.data && mlInsightsData.data.length > 0) {
+          setMlData(mlInsightsData);
+        }
+      }
+
+      // 5. Quick info
+      const quickRes = await fetch('/api/quick-info');
+      if (quickRes.ok) {
+        const quickData = await quickRes.json();
+        if (quickData.data && quickData.data.length > 0) {
+          setQuickItems(quickData.data);
+        }
+      }
+
+      // 6. User Profile from MongoDB
+      const profileRes = await fetch('/api/profile');
+      if (profileRes.ok) {
+        const profileData = await profileRes.json();
+        if (profileData && profileData.name) {
+          setProfile(profileData);
+        }
+      }
+    } catch (error) {
+      console.warn('Backend connecting or in local mode:', error);
+      setDbStatus('Local Standalone');
+    }
+  };
+
+  useEffect(() => {
+    fetchDashboardData();
+  }, []);
+
+  // Handlers for seed and clear
+  const handleSeedData = async () => {
+    const res = await fetch('/api/seed', { method: 'POST' });
+    if (!res.ok) throw new Error('Seed request failed');
+    await fetchDashboardData();
+  };
+
+  const handleClearData = async () => {
+    const res = await fetch('/api/clear', { method: 'POST' });
+    if (!res.ok) throw new Error('Clear request failed');
+    await fetchDashboardData();
+  };
+
+  const handleAddFacility = async (newFacility) => {
+    const res = await fetch('/api/facilities', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(newFacility),
+    });
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err.error || 'Failed to save facility');
+    }
+    await fetchDashboardData();
+  };
+
+  const handleSaveProfile = async (updatedProfile) => {
+    const res = await fetch('/api/profile', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(updatedProfile),
+    });
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err.error || 'Failed to update profile');
+    }
+    const result = await res.json();
+    if (result.profile) {
+      setProfile(result.profile);
+    } else {
+      setProfile(updatedProfile);
+    }
+  };
+
+  const handleSelectStationOnMap = (stn) => {
+    if (stn?.type === 'ev') {
+      setDashboardFocusedStation(stn);
+      setActiveTab('dashboard');
+    }
+  };
+
+  return (
+    <div className="flex h-screen w-screen overflow-hidden bg-[#0c0f17] text-gray-100 font-sans selection:bg-amber-500 selection:text-black">
+      {/* Left Navigation Sidebar */}
+      <Sidebar 
+        activeTab={activeTab} 
+        setActiveTab={setActiveTab} 
+      />
+
+      {/* Main Dashboard Workspace */}
+      <main className="flex-1 flex flex-col h-full overflow-y-auto bg-gradient-to-b from-[#0b0d13] via-[#0e121a] to-[#0a0c12]">
+        <div className="max-w-[1600px] w-full mx-auto p-4 md:p-6 space-y-4">
+          {/* Top Hero Banner with Vidhana Soudha illumination & Kannada Typography */}
+          <Header 
+            dbStatus={dbStatus} 
+            onOpenDataModal={() => setIsDataModalOpen(true)} 
+            userLocation={userLocation}
+            facilities={facilities}
+            onGetCurrentLocation={handleGetCurrentLocation}
+            gpsLoading={gpsLoading}
+            profileData={profile}
+            onOpenProfile={() => setActiveTab('profile')}
+          />
+
+          {gpsError && (
+            <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/25 bg-amber-500/10 px-4 py-2 text-xs text-amber-200">
+              <span>Could not access your location: {gpsError}. Check your browser permission and try again.</span>
+              <button
+                onClick={handleGetCurrentLocation}
+                className="font-bold text-sky-300 underline cursor-pointer"
+              >
+                Try again
+              </button>
+            </div>
+          )}
+
+          {/* Quick Notice Bar */}
+          <div className="px-4 py-2 rounded-xl bg-black/40 border border-amber-500/20 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="flex items-center gap-2 text-gray-400">
+              <span className={`w-2.5 h-2.5 rounded-full ${userLocation.isGPS ? 'bg-sky-400 animate-ping' : 'bg-emerald-400 animate-pulse'}`}></span>
+              <span className="text-gray-300">
+                {activeTab === 'nearby' ? (
+                  <NearbyPlacesView
+                    facilities={facilities}
+                    userLocation={userLocation}
+                    onGetCurrentLocation={handleGetCurrentLocation}
+                    gpsLoading={gpsLoading}
+                    dbStatus={dbStatus}
+                  />
+                ) : activeTab === 'profile' ? (
+                  <span>
+                    👤 <strong className="text-amber-400">{profile.name}</strong> • Official Administrator Profile & Commuter Settings ({profile.designation})
+                  </span>
+                ) : activeTab === 'petrol' ? (
+                  <span>
+                    ⛽ <strong className="text-red-400">{facilities.filter(f => f.type === 'petrol').length} Petrol Pumps</strong> loaded from KML • Divided across Indian Oil, HP, BPCL, Shell, Jio-bp & Nayara
+                  </span>
+                ) : userLocation.isGPS ? (
+                  <span>
+                    📍 Live GPS Active: <strong className="text-sky-300">{userLocation.lat.toFixed(4)}, {userLocation.lng.toFixed(4)}</strong> — Distances calculated from where you are!
+                  </span>
+                ) : (
+                  <span>
+                    Live Grid Active: <strong className="text-amber-400">{facilities.filter(f => f.type === 'ev').length} EV Stations</strong> & <strong className="text-red-400">{facilities.filter(f => f.type === 'petrol').length} Petrol Pumps</strong> loaded • Click <button onClick={handleGetCurrentLocation} disabled={gpsLoading} className="text-sky-400 underline font-bold cursor-pointer disabled:cursor-wait disabled:opacity-70">"📍 Use My Location"</button>!
+                  </span>
+                )}
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              {activeTab !== 'dashboard' && (
+                <button
+                  onClick={() => setActiveTab('dashboard')}
+                  className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 font-semibold border border-white/10 transition text-[11px] cursor-pointer"
+                >
+                  ← City Dashboard
+                </button>
+              )}
+              {activeTab !== 'ev' && (
+                <button
+                  onClick={() => setActiveTab('ev')}
+                  className="px-2.5 py-1 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 font-semibold border border-amber-500/30 transition text-[11px] cursor-pointer"
+                >
+                  ⚡ EV Stations & Best DSA →
+                </button>
+              )}
+              {activeTab !== 'petrol' && (
+                <button
+                  onClick={() => setActiveTab('petrol')}
+                  className="px-2.5 py-1 rounded-lg bg-red-600/20 hover:bg-red-600/30 text-red-300 font-semibold border border-red-500/40 transition text-[11px] cursor-pointer"
+                >
+                  ⛽ Petrol Pumps ({facilities.filter(f => f.type === 'petrol').length || 30}) →
+                </button>
+              )}
+              {activeTab !== 'profile' && (
+                <button
+                  onClick={() => setActiveTab('profile')}
+                  className="px-2.5 py-1 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 font-semibold border border-amber-500/30 transition text-[11px] cursor-pointer"
+                >
+                  👤 My Profile →
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* CONDITIONALLY RENDER: PROFILE VIEW, EV STATIONS, PETROL PUMPS, OR OVERALL DASHBOARD */}
+          {activeTab === 'profile' ? (
+            <ProfileView 
+              profile={profile}
+              onSaveProfile={handleSaveProfile}
+              onBackToDashboard={() => setActiveTab('dashboard')}
+              userLocation={userLocation}
+              facilitiesCount={facilities.filter(f => f.type === 'ev').length}
+            />
+          ) : activeTab === 'ev' ? (
+            <EVStationsView 
+              facilities={facilities} 
+              userLocation={userLocation}
+              onGetCurrentLocation={handleGetCurrentLocation}
+              gpsLoading={gpsLoading}
+              onSelectStationOnMap={handleSelectStationOnMap} 
+            />
+          ) : activeTab === 'petrol' ? (
+            <PetrolStationsView 
+              facilities={facilities} 
+              userLocation={userLocation}
+              onGetCurrentLocation={handleGetCurrentLocation}
+              gpsLoading={gpsLoading}
+            />
+          ) : (
+            <>
+              {/* Metric Stat Cards Row */}
+              <StatCards 
+                stats={stats} 
+                onSelectType={(type) => {
+                  if (type === 'ev') {
+                    setActiveTab('ev');
+                  } else if (type === 'petrol') {
+                    setActiveTab('petrol');
+                  }
+                }} 
+              />
+
+              <section className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+                  <div>
+                    <h2 className="text-sm font-bold text-white">Bengaluru EV Stations</h2>
+                    <p className="text-[11px] text-gray-400">
+                      Explore all {evFacilities.length} stations on the interactive map.
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => setActiveTab('ev')}
+                    className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-300 hover:bg-amber-500/20 transition cursor-pointer"
+                  >
+                    View all stations & details →
+                  </button>
+                </div>
+                <div className="grid grid-cols-1 xl:grid-cols-[minmax(230px,0.72fr)_minmax(0,2fr)] gap-4 items-start">
+                  <div className="xl:sticky xl:top-4 self-start">
+                    <NammaMetroCard />
+                  </div>
+
+                  <div className="xl:sticky xl:top-4 self-start">
+                    <BengaluruMap
+                      facilities={evFacilities}
+                      activeCategory="ev"
+                      userLocation={userLocation}
+                      onGetCurrentLocation={handleGetCurrentLocation}
+                      gpsLoading={gpsLoading}
+                      focusedFacility={dashboardFocusedStation}
+                      isCompact={true}
+                      evStationsOnly={true}
+                    />
+                  </div>
+                </div>
+              </section>
+
+              <BengaluruPlacesGrid />
+            </>
+          )}
+        </div>
+      </main>
+
+      {/* Modals */}
+      <DataControlModal
+        isOpen={isDataModalOpen}
+        onClose={() => setIsDataModalOpen(false)}
+        stats={stats}
+        dbStatus={dbStatus}
+        onSeedData={handleSeedData}
+        onClearData={handleClearData}
+        onRefresh={fetchDashboardData}
+        onOpenAddModal={() => setIsAddModalOpen(true)}
+      />
+
+      <AddLocationModal
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+        onAddFacility={handleAddFacility}
+      />
+    </div>
+  );
+}

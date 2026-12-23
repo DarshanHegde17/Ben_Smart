@@ -231,7 +231,7 @@ export default function ProfileView({
         <span className="text-xs text-amber-400 font-semibold flex items-center gap-1.5 font-['Noto_Sans_Kannada']">
           <span>ನಮ್ಮ ಬೆಂಗಳೂರು</span>
           <span className="text-gray-600">•</span>
-          <span className="text-gray-400 font-sans">Official Administrator Profile</span>
+          <span className="text-gray-400 font-sans">Profile</span>
         </span>
       </div>
 

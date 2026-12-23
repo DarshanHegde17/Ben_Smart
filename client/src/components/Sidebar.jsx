@@ -25,7 +25,7 @@ export default function Sidebar({ activeTab, setActiveTab, onCategorySelect }) {
     { id: 'hospitals', label: 'Hospitals', icon: HeartPulse, category: 'hospital' },
     { id: 'parks', label: 'Parks & Places', icon: Trees, category: 'park' },
     { id: 'ml', label: 'ML Insights', icon: BrainCircuit, category: 'all' },
-    { id: 'profile', label: 'Admin Profile', icon: User, category: 'profile' },
+    { id: 'profile', label: 'Profile', icon: User, category: 'profile' },
     { id: 'about', label: 'About', icon: Info, category: 'all' },
   ];
 
@@ -41,16 +41,14 @@ export default function Sidebar({ activeTab, setActiveTab, onCategorySelect }) {
       {/* Brand Header */}
       <div>
         <div className="p-5 border-b border-amber-900/20 flex flex-col items-center text-center">
-          {/* Vidhana Soudha Golden Crest Icon */}
+          {/* Real Vidhana Soudha photo mark */}
           <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-500/20 to-red-600/20 border border-amber-500/30 flex items-center justify-center mb-3 shadow-[0_0_25px_rgba(245,158,11,0.25)]">
-            <svg viewBox="0 0 64 64" className="w-11 h-11 text-amber-400 fill-current drop-shadow-md">
-              <path d="M32 4 L36 12 L28 12 Z M31 12 H33 V16 H31 Z" />
-              <path d="M22 16 H42 C42 16 44 20 44 24 H20 C20 20 22 16 22 16 Z" />
-              <path d="M12 24 L52 24 L50 28 L14 28 Z" fill="#f59e0b" />
-              <path d="M16 28 H20 V48 H16 Z M24 28 H28 V48 H24 Z M30 28 H34 V48 H30 Z M36 28 H40 V48 H36 Z M44 28 H48 V48 H44 Z" />
-              <path d="M10 48 H54 V56 H10 Z" fill="#d97706" />
-              <rect x="26" y="38" width="12" height="10" rx="6" fill="#dc2626" />
-            </svg>
+            <img
+              src="https://images.unsplash.com/photo-1596176530529-78163a4f7af2?auto=format&fit=crop&w=256&q=80"
+              alt="Vidhana Soudha, Bengaluru"
+              className="h-full w-full rounded-2xl object-cover"
+              title="Vidhana Soudha, Bengaluru"
+            />
           </div>
 
           <h1 className="text-xl font-extrabold tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-amber-400 to-amber-100 font-serif uppercase">

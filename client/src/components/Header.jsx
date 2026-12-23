@@ -157,7 +157,7 @@ export default function Header({
             type="button"
             onClick={onOpenProfile}
             className="flex items-center gap-2.5 pl-2 border-l border-white/10 hover:bg-white/5 py-1 px-2 rounded-xl transition cursor-pointer group/prof text-left focus:outline-none"
-            title="Open Admin Profile & Settings"
+            title="Open Profile & Settings"
           >
             <div className="relative">
               <img

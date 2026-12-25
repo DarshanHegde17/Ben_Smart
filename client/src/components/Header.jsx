@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Bell, ShieldCheck, MapPin } from 'lucide-react';
+import { Bell, ShieldCheck, MapPin, PlayCircle } from 'lucide-react';
 import nammaKarnatakaImg from '../assets/namma-karnataka-transparent.png';
 import { haversineDistanceKm } from '../algorithms/evSearchAlgorithms';
 
@@ -11,7 +11,8 @@ export default function Header({
   onGetCurrentLocation, 
   gpsLoading,
   profileData,
-  onOpenProfile
+  onOpenProfile,
+  onReplayIntro
 }) {
   const nearestFacility = useMemo(() => {
     if (!Number.isFinite(userLocation?.lat) || !Number.isFinite(userLocation?.lng)) return null;
@@ -151,6 +152,19 @@ export default function Header({
             <Bell className="w-4 h-4" />
             <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500 ring-2 ring-black" />
           </button>
+
+          {/* Replay Intro Video Button */}
+          {onReplayIntro && (
+            <button
+              type="button"
+              onClick={onReplayIntro}
+              className="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-black/50 hover:bg-black/80 border border-amber-500/25 hover:border-amber-400/60 text-xs font-medium text-amber-300 transition cursor-pointer"
+              title="Watch Bengaluru Smart Intro Video"
+            >
+              <PlayCircle className="w-4 h-4 text-amber-400" />
+              <span className="hidden xl:inline">Intro</span>
+            </button>
+          )}
 
           {/* User Profile Avatar - Clickable to open Profile View */}
           <button

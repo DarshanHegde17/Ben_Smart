@@ -13,11 +13,19 @@ import PetrolStationsView from './components/PetrolStationsView';
 import NearbyPlacesView from './components/NearbyPlacesView';
 import MLInsightsView from './components/MLInsightsView';
 import ProfileView from './components/ProfileView';
+import IntroOverlay, { INTRO_SESSION_KEY } from './components/IntroOverlay';
 import evStationsInitial from './data/ev_stations.json';
 import petrolStationsInitial from './data/petrol_stations.json';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('dashboard');
+  const [showIntro, setShowIntro] = useState(() => {
+    try {
+      return sessionStorage.getItem(INTRO_SESSION_KEY) !== 'true';
+    } catch {
+      return true;
+    }
+  });
 
   // Preloaded authentic 66 EV stations and 30 Petrol Pumps from KML
   const initialEvCount = Array.isArray(evStationsInitial) ? evStationsInitial.length : 66;
@@ -141,10 +149,10 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (initialLocationRequestStarted.current) return;
+    if (showIntro || initialLocationRequestStarted.current) return;
     initialLocationRequestStarted.current = true;
     handleGetCurrentLocation();
-  }, [handleGetCurrentLocation]);
+  }, [showIntro, handleGetCurrentLocation]);
 
   // Modals
   const [isDataModalOpen, setIsDataModalOpen] = useState(false);
@@ -258,6 +266,11 @@ export default function App() {
 
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-[#0c0f17] text-gray-100 font-sans selection:bg-amber-500 selection:text-black">
+      <IntroOverlay
+        isVisible={showIntro}
+        onComplete={() => setShowIntro(false)}
+      />
+
       {/* Left Navigation Sidebar */}
       <Sidebar 
         activeTab={activeTab} 
@@ -277,6 +290,7 @@ export default function App() {
             gpsLoading={gpsLoading}
             profileData={profile}
             onOpenProfile={() => setActiveTab('profile')}
+            onReplayIntro={() => setShowIntro(true)}
           />
 
           {gpsError && (

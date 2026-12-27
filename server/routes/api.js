@@ -1028,4 +1028,18 @@ router.post('/feedback', async (req, res) => {
   }
 });
 
+router.delete('/feedback/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ error: 'Invalid feedback id' });
+    }
+    await Feedback.findByIdAndDelete(id);
+    res.json({ success: true });
+  } catch (error) {
+    console.error('Error deleting feedback:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
 module.exports = router;

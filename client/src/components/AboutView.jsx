@@ -18,7 +18,7 @@ import {
   ChevronUp,
   Zap,
   Fuel,
-  ExternalLink
+  Trash2
 } from 'lucide-react';
 
 const HELPLINES = [
@@ -83,15 +83,9 @@ export default function AboutView({
 }) {
   const [openFaqIndex, setOpenFaqIndex] = useState(0);
 
-  // Feedback state
-  const [feedbackList, setFeedbackList] = useState(() => {
-    try {
-      const cached = localStorage.getItem('bengaluru_smart_feedback');
-      return cached ? JSON.parse(cached) : [];
-    } catch {
-      return [];
-    }
-  });
+  // Feedback state (persisted in MongoDB bengaluru_smart.feedbacks)
+  const [feedbackList, setFeedbackList] = useState([]);
+  const [loadingFeedback, setLoadingFeedback] = useState(true);
   const [formData, setFormData] = useState({
     name: profile?.name || '',
     contact: profile?.phone || profile?.email || '',
@@ -107,19 +101,15 @@ export default function AboutView({
     const loadFeedback = async () => {
       try {
         const res = await fetch('/api/feedback');
-        if (res.ok) {
-          const payload = await res.json();
-          if (Array.isArray(payload.data)) {
-            setFeedbackList(payload.data);
-            try {
-              localStorage.setItem('bengaluru_smart_feedback', JSON.stringify(payload.data));
-            } catch {
-              // Ignore storage quota errors
-            }
-          }
+        if (!res.ok) throw new Error('Unable to load feedback from MongoDB');
+        const payload = await res.json();
+        if (Array.isArray(payload.data)) {
+          setFeedbackList(payload.data);
         }
-      } catch {
-        // Keep local fallback if backend unavailable
+      } catch (err) {
+        setSubmitError(err.message || 'Unable to connect to MongoDB for feedback.');
+      } finally {
+        setLoadingFeedback(false);
       }
     };
     loadFeedback();
@@ -136,56 +126,44 @@ export default function AboutView({
     }
 
     setSubmitting(true);
-    const localItem = {
-      _id: `local-${Date.now()}`,
-      name: formData.name.trim(),
-      contact: formData.contact.trim(),
-      category: formData.category,
-      rating: formData.rating,
-      message: formData.message.trim(),
-      createdAt: new Date().toISOString(),
-    };
-
     try {
       const res = await fetch('/api/feedback', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(localItem),
+        body: JSON.stringify({
+          name: formData.name.trim(),
+          contact: formData.contact.trim(),
+          category: formData.category,
+          rating: formData.rating,
+          message: formData.message.trim(),
+        }),
       });
-      if (res.ok) {
-        const data = await res.json();
-        const saved = data.entry || localItem;
-        setFeedbackList((prev) => {
-          const next = [saved, ...prev];
-          try {
-            localStorage.setItem('bengaluru_smart_feedback', JSON.stringify(next));
-          } catch {
-            // Ignore
-          }
-          return next;
-        });
-      } else {
-        throw new Error('Could not save feedback to database.');
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Could not save feedback to MongoDB.');
+      }
+      if (data.entry) {
+        setFeedbackList((prev) => [data.entry, ...prev]);
       }
       setFormData((prev) => ({ ...prev, message: '', rating: 5 }));
       setSubmitSuccess(true);
       setTimeout(() => setSubmitSuccess(false), 5000);
-    } catch {
-      // Save locally if offline
-      setFeedbackList((prev) => {
-        const next = [localItem, ...prev];
-        try {
-          localStorage.setItem('bengaluru_smart_feedback', JSON.stringify(next));
-        } catch {
-          // Ignore
-        }
-        return next;
-      });
-      setFormData((prev) => ({ ...prev, message: '', rating: 5 }));
-      setSubmitSuccess(true);
-      setTimeout(() => setSubmitSuccess(false), 5000);
+    } catch (err) {
+      setSubmitError(err.message || 'Error storing feedback in MongoDB.');
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleDeleteFeedback = async (id) => {
+    if (!id) return;
+    try {
+      const res = await fetch(`/api/feedback/${id}`, { method: 'DELETE' });
+      if (res.ok) {
+        setFeedbackList((prev) => prev.filter((item) => item._id !== id));
+      }
+    } catch (err) {
+      setSubmitError(err.message || 'Could not delete feedback.');
     }
   };
 
@@ -381,7 +359,7 @@ export default function AboutView({
           {submitSuccess && (
             <div className="p-3 rounded-xl bg-emerald-950/80 border border-emerald-500/50 text-emerald-300 text-xs font-semibold flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-              <span>Thank you! Your feedback has been saved.</span>
+              <span>Feedback saved permanently to MongoDB (`bengaluru_smart.feedbacks`)!</span>
             </div>
           )}
 
@@ -482,37 +460,60 @@ export default function AboutView({
         </section>
       </div>
 
-      {/* Recent Submitted Feedback (Zero Fake Data — only shown when real entries exist) */}
-      {feedbackList.length > 0 && (
-        <section className="glass-panel rounded-2xl p-5 border border-white/[0.08] bg-[#0f131c]/95 shadow-xl space-y-3">
-          <div className="flex items-center justify-between border-b border-white/[0.06] pb-2.5">
-            <h3 className="text-xs font-bold text-white uppercase tracking-wider">
-              Submitted Feedback Log ({feedbackList.length})
-            </h3>
-            <span className="text-[11px] text-gray-500">Stored in MongoDB (`feedbacks`)</span>
-          </div>
+      {/* Recent Submitted Feedback (Zero Fake Data — loaded live from MongoDB) */}
+      <section className="glass-panel rounded-2xl p-5 border border-white/[0.08] bg-[#0f131c]/95 shadow-xl space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] pb-2.5">
+          <h3 className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
+            <Database className="w-3.5 h-3.5 text-emerald-400" />
+            <span>MongoDB Feedback Records ({feedbackList.length})</span>
+          </h3>
+          <span className="text-[11px] text-gray-500">Collection: `bengaluru_smart.feedbacks`</span>
+        </div>
+
+        {loadingFeedback ? (
+          <p className="text-xs text-gray-400 py-4 text-center">Loading feedback from MongoDB...</p>
+        ) : feedbackList.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {feedbackList.slice(0, 6).map((fb, idx) => (
+            {feedbackList.slice(0, 10).map((fb, idx) => (
               <div
                 key={fb._id || idx}
                 className="p-3.5 rounded-xl bg-black/45 border border-white/[0.06] space-y-1.5 text-xs"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-bold text-white">{fb.name}</span>
-                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-semibold">
-                    {fb.category} • ★ {fb.rating}/5
-                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-semibold">
+                      {fb.category} • ★ {fb.rating}/5
+                    </span>
+                    {fb._id && (
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteFeedback(fb._id)}
+                        className="p-1 rounded-lg text-gray-500 hover:text-red-400 hover:bg-red-500/10 transition cursor-pointer"
+                        title="Delete feedback"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
                 </div>
                 <p className="text-gray-300 leading-relaxed">{fb.message}</p>
-                <p className="text-[10px] text-gray-500 flex items-center gap-1">
-                  <Clock className="w-3 h-3" />
-                  <span>{new Date(fb.createdAt).toLocaleString('en-IN')}</span>
-                </p>
+                <div className="flex items-center justify-between gap-2 text-[10px] text-gray-500 pt-1">
+                  <span className="flex items-center gap-1">
+                    <Clock className="w-3 h-3" />
+                    <span>{new Date(fb.createdAt).toLocaleString('en-IN')}</span>
+                  </span>
+                  {fb.contact && <span className="truncate">{fb.contact}</span>}
+                </div>
               </div>
             ))}
           </div>
-        </section>
-      )}
+        ) : (
+          <p className="text-xs text-gray-400 py-4 text-center">
+            No feedback stored in MongoDB yet (0 records). Submit the form above to store feedback in the database.
+          </p>
+        )}
+      </section>
 
       {/* Section 3: Extra Info, Datasets, Privacy & Tech Architecture */}
       <section className="glass-panel rounded-2xl p-5 sm:p-6 border border-white/[0.08] bg-[#0f131c]/95 shadow-xl space-y-4">

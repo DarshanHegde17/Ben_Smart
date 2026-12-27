@@ -10,7 +10,6 @@ import DataControlModal from './components/DataControlModal';
 import AddLocationModal from './components/AddLocationModal';
 import EVStationsView from './components/EVStationsView';
 import PetrolStationsView from './components/PetrolStationsView';
-import MLInsightsView from './components/MLInsightsView';
 import ProfileView from './components/ProfileView';
 import IntroOverlay, { INTRO_SESSION_KEY } from './components/IntroOverlay';
 import evStationsInitial from './data/ev_stations.json';
@@ -394,11 +393,6 @@ export default function App() {
               userLocation={userLocation}
               onGetCurrentLocation={handleGetCurrentLocation}
               gpsLoading={gpsLoading}
-            />
-          ) : activeTab === 'ml' ? (
-            <MLInsightsView
-              facilities={facilities}
-              userLocation={userLocation}
             />
           ) : (
             <>

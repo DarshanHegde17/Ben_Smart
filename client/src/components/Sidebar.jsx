@@ -3,11 +3,6 @@ import {
   LayoutDashboard, 
   Zap, 
   Fuel, 
-  Navigation2, 
-  Bus, 
-  HeartPulse, 
-  Trees, 
-  BrainCircuit, 
   Info,
   Heart,
   User
@@ -18,11 +13,6 @@ export default function Sidebar({ activeTab, setActiveTab, onCategorySelect }) {
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, category: 'all' },
     { id: 'ev', label: 'EV Stations', icon: Zap, category: 'ev' },
     { id: 'petrol', label: 'Petrol Pumps', icon: Fuel, category: 'petrol' },
-    { id: 'traffic', label: 'Traffic', icon: Navigation2, category: 'traffic' },
-    { id: 'transport', label: 'Public Transport', icon: Bus, category: 'metro' },
-    { id: 'hospitals', label: 'Hospitals', icon: HeartPulse, category: 'hospital' },
-    { id: 'parks', label: 'Parks & Places', icon: Trees, category: 'park' },
-    { id: 'ml', label: 'ML Insights', icon: BrainCircuit, category: 'all' },
     { id: 'profile', label: 'Profile', icon: User, category: 'profile' },
     { id: 'about', label: 'About', icon: Info, category: 'all' },
   ];

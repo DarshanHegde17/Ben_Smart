@@ -28,8 +28,10 @@ export default function BengaluruMap({
   evStationsOnly = false,
   petrolStationsOnly = false,
   nearbyFacilitiesOnly = false,
+  showRadiusFilter = false,
   searchRadiusKm,
   focusedFacility = null,
+  onLogSearch,
 }) {
   const mapContainerRef = useRef(null);
   const routeCallbackName = `openGoogleRouteForFacility_${useId().replace(/:/g, '')}`;
@@ -45,31 +47,93 @@ export default function BengaluruMap({
   const [selectedFacility, setSelectedFacility] = useState(null);
   const [isRouteModalOpen, setIsRouteModalOpen] = useState(false);
   const [petrolBrandFilter, setPetrolBrandFilter] = useState('all');
+  const [internalCategory, setInternalCategory] = useState(activeCategory || 'all');
+  const [selectedRadiusKm, setSelectedRadiusKm] = useState(null); // null = All, or 1, 2, 5, 10
+
+  const currentCategory = activeCategory !== undefined ? activeCategory : internalCategory;
+  const handleCategorySelect = (catId) => {
+    setInternalCategory(catId);
+    if (onCategoryChange) {
+      onCategoryChange(catId);
+    }
+    onLogSearch?.({
+      query: `Map Filter: ${catId === 'all' ? 'All Stations' : catId.toUpperCase()}${Number.isFinite(activeRadiusKm) ? ` within ${activeRadiusKm} km` : ''}`,
+      category: catId === 'petrol' ? 'petrol' : catId === 'ev' ? 'ev' : 'general',
+      resultName: `Dashboard Map (${catId.toUpperCase()})`,
+      resultArea: userLocation?.name || 'Bengaluru',
+      meta: { category: catId, radiusKm: activeRadiusKm },
+    });
+  };
+
+  const activeRadiusKm = Number.isFinite(searchRadiusKm) ? searchRadiusKm : selectedRadiusKm;
 
   const visibleFacilities = useMemo(() => {
     const allFacilities = facilities || [];
 
     if (nearbyFacilitiesOnly) return allFacilities;
 
+    let list = allFacilities;
+
     if (stationsOnly) {
-      return allFacilities.filter((item) => item.type === stationsOnlyType);
+      list = list.filter((item) => item.type === stationsOnlyType);
+    } else if (currentCategory !== 'all') {
+      list = list.filter((item) => {
+        if (item.type !== currentCategory) return false;
+        if (currentCategory === 'petrol' && petrolBrandFilter !== 'all') {
+          const itemBrand = item.brand || item.details?.brand;
+          return itemBrand === petrolBrandFilter;
+        }
+        return true;
+      });
     }
 
-    if (activeCategory === 'all') {
-      const evStations = allFacilities.filter((item) => item.type === 'ev').slice(0, 12);
-      const petrolStations = allFacilities.filter((item) => item.type === 'petrol').slice(0, 12);
-      const otherFacilities = allFacilities.filter((item) => item.type !== 'ev' && item.type !== 'petrol');
-      return [...evStations, ...petrolStations, ...otherFacilities];
+    const hasValidUserCoords = Number.isFinite(userLocation?.lat) && Number.isFinite(userLocation?.lng);
+
+    if (Number.isFinite(activeRadiusKm) && activeRadiusKm > 0 && hasValidUserCoords) {
+      list = list
+        .map((item) => {
+          if (!Number.isFinite(item.lat) || !Number.isFinite(item.lng)) return null;
+          const dist = haversineDistanceKm(userLocation.lat, userLocation.lng, item.lat, item.lng);
+          return dist <= activeRadiusKm ? { ...item, _distKm: dist } : null;
+        })
+        .filter(Boolean)
+        .sort((a, b) => a._distKm - b._distKm);
+      return list;
     }
 
-    return allFacilities.filter((item) => {
-      if (item.type !== activeCategory) return false;
-      if (activeCategory === 'petrol' && petrolBrandFilter !== 'all') {
-        return item.details?.brand === petrolBrandFilter;
+    // No radius cap: keep map responsive when viewing huge city-wide datasets
+    if (!stationsOnly && hasValidUserCoords) {
+      const sortNearest = (items) =>
+        [...items].sort(
+          (a, b) =>
+            haversineDistanceKm(userLocation.lat, userLocation.lng, a.lat, a.lng) -
+            haversineDistanceKm(userLocation.lat, userLocation.lng, b.lat, b.lng)
+        );
+
+      if (currentCategory === 'all') {
+        const evStations = sortNearest(list.filter((item) => item.type === 'ev')).slice(0, 35);
+        const petrolStations = sortNearest(list.filter((item) => item.type === 'petrol')).slice(0, 35);
+        const otherFacilities = list.filter((item) => item.type !== 'ev' && item.type !== 'petrol');
+        return [...evStations, ...petrolStations, ...otherFacilities];
       }
-      return true;
-    });
-  }, [facilities, activeCategory, petrolBrandFilter, stationsOnly, stationsOnlyType, nearbyFacilitiesOnly]);
+
+      if (currentCategory === 'petrol' && petrolBrandFilter === 'all') {
+        return sortNearest(list).slice(0, 120);
+      }
+    }
+
+    return list;
+  }, [
+    facilities,
+    currentCategory,
+    petrolBrandFilter,
+    stationsOnly,
+    stationsOnlyType,
+    nearbyFacilitiesOnly,
+    activeRadiusKm,
+    userLocation?.lat,
+    userLocation?.lng,
+  ]);
 
   const fitMapToStations = useCallback((location, radiusKm) => {
     const map = mapInstanceRef.current;
@@ -219,12 +283,12 @@ export default function BengaluruMap({
       }).addTo(userGroup);
     }
 
-    if (Number.isFinite(searchRadiusKm) && searchRadiusKm > 0) {
+    if (Number.isFinite(activeRadiusKm) && activeRadiusKm > 0) {
       L.circle([userLocation.lat, userLocation.lng], {
-        radius: searchRadiusKm * 1000,
+        radius: activeRadiusKm * 1000,
         color: '#f59e0b',
         fillColor: '#f59e0b',
-        fillOpacity: 0.025,
+        fillOpacity: 0.04,
         weight: 1.5,
         dashArray: '6, 6',
       }).addTo(userGroup);
@@ -264,10 +328,10 @@ export default function BengaluruMap({
     userLocationLayerRef.current = userGroup;
 
     // Smoothly fly to user when GPS is activated
-    if (userLocation.isGPS) {
+    if (userLocation.isGPS && !Number.isFinite(activeRadiusKm)) {
       mapInstanceRef.current.flyTo([userLocation.lat, userLocation.lng], 13.5, { duration: 1.2 });
     }
-  }, [userLocation, searchRadiusKm]);
+  }, [userLocation, activeRadiusKm]);
 
   const handleLocateMe = () => {
     if (onGetCurrentLocation) {
@@ -434,17 +498,36 @@ export default function BengaluruMap({
   }, [stationsOnly, fitMapToStations]);
 
   useEffect(() => {
-    if (nearbyFacilitiesOnly) fitMapToStations(userLocation, searchRadiusKm);
+    if (nearbyFacilitiesOnly || Number.isFinite(activeRadiusKm)) {
+      fitMapToStations(userLocation, activeRadiusKm);
+    }
   }, [
     nearbyFacilitiesOnly,
     fitMapToStations,
     userLocation.lat,
     userLocation.lng,
-    searchRadiusKm,
+    activeRadiusKm,
   ]);
 
+  const handleRadiusSelect = (km) => {
+    setSelectedRadiusKm(km);
+    if (km === null && mapInstanceRef.current && userLocation?.lat && userLocation?.lng) {
+      mapInstanceRef.current.flyTo([userLocation.lat, userLocation.lng], 12, { duration: 0.8 });
+    }
+    if (km !== null) {
+      onLogSearch?.({
+        query: `Within ${km} km (${currentCategory === 'all' ? 'All Stations' : currentCategory.toUpperCase()})`,
+        category: currentCategory === 'petrol' ? 'petrol' : currentCategory === 'ev' ? 'ev' : 'general',
+        resultName: `Radius filter: ${km} km`,
+        resultArea: userLocation?.name || 'Bengaluru',
+        distanceKm: km,
+        meta: { category: currentCategory, radiusKm: km },
+      });
+    }
+  };
+
   useEffect(() => {
-    if ((!stationsOnly && !nearbyFacilitiesOnly) || !focusedFacility || !mapInstanceRef.current) return;
+    if ((!stationsOnly && !nearbyFacilitiesOnly && !showRadiusFilter) || !focusedFacility || !mapInstanceRef.current) return;
     if (!Number.isFinite(focusedFacility.lat) || !Number.isFinite(focusedFacility.lng)) return;
 
     const map = mapInstanceRef.current;
@@ -455,20 +538,35 @@ export default function BengaluruMap({
       return position.lat === focusedFacility.lat && position.lng === focusedFacility.lng;
     });
     marker?.openPopup();
-  }, [focusedFacility, stationsOnly, nearbyFacilitiesOnly]);
+  }, [focusedFacility, stationsOnly, nearbyFacilitiesOnly, showRadiusFilter]);
 
-  const categories = [
-    { id: 'all', label: 'All' },
-    { id: 'ev', label: 'EV' },
-    { id: 'petrol', label: 'Petrol' },
-    { id: 'hospital', label: 'Hospitals' },
-    { id: 'metro', label: 'Metro' },
+  const categories = useMemo(() => {
+    const base = [
+      { id: 'all', label: 'All' },
+      { id: 'ev', label: '⚡ EV' },
+      { id: 'petrol', label: '⛽ Petrol' },
+    ];
+    if ((facilities || []).some((f) => f.type === 'hospital')) {
+      base.push({ id: 'hospital', label: '➕ Hospitals' });
+    }
+    if ((facilities || []).some((f) => f.type === 'metro')) {
+      base.push({ id: 'metro', label: '🚇 Metro' });
+    }
+    return base;
+  }, [facilities]);
+
+  const radiusOptions = [
+    { value: null, label: 'All' },
+    { value: 1, label: '1 km' },
+    { value: 2, label: '2 km' },
+    { value: 5, label: '5 km' },
+    { value: 10, label: '10 km' },
   ];
 
   const mapHeightClass = isBigMap
     ? 'h-[640px] md:h-[700px] lg:h-[750px]'
     : isCompact
-      ? 'h-[320px] md:h-[340px]'
+      ? 'h-[400px] md:h-[440px]'
       : 'h-[490px]';
 
   return (
@@ -499,7 +597,9 @@ export default function BengaluruMap({
                 ? `${visibleFacilities.length} results within ${searchRadiusKm} km • Drag to move, scroll to zoom`
                 : stationsOnly
                 ? `All ${visibleFacilities.length} ${petrolStationsOnly ? 'petrol' : 'EV'} stations • Drag to move, scroll to zoom`
-                : 'Click any station to see exact Google Map destination & distance (km)'}
+                : Number.isFinite(activeRadiusKm)
+                  ? `Showing ${visibleFacilities.length} ${currentCategory === 'all' ? 'stations' : currentCategory.toUpperCase() + ' stations'} within ${activeRadiusKm} km of you`
+                  : `Showing ${visibleFacilities.length} stations • Filter by distance (1–10 km) or EV / Petrol`}
             </p>
           </div>
         </div>
@@ -573,13 +673,13 @@ export default function BengaluruMap({
 
           {/* Category Filters */}
           {!stationsOnly && !nearbyFacilitiesOnly && (
-            <div className="hidden sm:flex items-center gap-1 bg-black/60 p-1 rounded-xl border border-white/10">
+            <div className="flex items-center gap-1 bg-black/60 p-1 rounded-xl border border-white/10">
               {categories.map((cat) => (
                 <button
                   key={cat.id}
-                  onClick={() => onCategoryChange(cat.id)}
+                  onClick={() => handleCategorySelect(cat.id)}
                   className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
-                    activeCategory === cat.id
+                    currentCategory === cat.id
                       ? 'bg-gradient-to-r from-red-600 to-amber-600 text-white shadow-md'
                       : 'text-gray-400 hover:text-white'
                   }`}
@@ -592,22 +692,56 @@ export default function BengaluruMap({
         </div>
       </div>
 
+      {/* Distance Radius Filter Bar (1km, 2km, 5km, 10km, All) + Quick EV/Petrol Count */}
+      {(showRadiusFilter || !stationsOnly) && !nearbyFacilitiesOnly && (
+        <div className="px-3.5 py-2 bg-[#0b0e16] border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-2 text-xs z-10 shrink-0">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 mr-1 flex items-center gap-1">
+              <span>📍 Distance:</span>
+            </span>
+            {radiusOptions.map((opt) => {
+              const isSelected = activeRadiusKm === opt.value;
+              return (
+                <button
+                  key={opt.label}
+                  type="button"
+                  onClick={() => handleRadiusSelect(opt.value)}
+                  className={`px-2.5 py-1 rounded-lg font-bold text-[11px] transition cursor-pointer border ${
+                    isSelected
+                      ? 'bg-sky-500/20 text-sky-300 border-sky-400/60 shadow-[0_0_12px_rgba(56,189,248,0.25)]'
+                      : 'bg-white/[0.04] text-gray-400 hover:text-white border-white/10'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <span className="text-[11px] text-gray-400 font-medium">
+            Matches: <strong className="text-amber-300">{visibleFacilities.length}</strong>
+            {Number.isFinite(activeRadiusKm) ? ` within ${activeRadiusKm} km` : ' across Bengaluru'}
+          </span>
+        </div>
+      )}
+
       {/* Petrol Brand Selector Bar (Active when Petrol Category is selected) */}
-      {!nearbyFacilitiesOnly && activeCategory === 'petrol' && (
+      {!nearbyFacilitiesOnly && currentCategory === 'petrol' && (
         <div className="px-3.5 py-2 bg-[#0a0c13] border-b border-white/[0.08] flex items-center gap-1.5 overflow-x-auto text-[11px] z-10 shrink-0">
           <span className="text-gray-400 font-bold uppercase tracking-wider text-[10px] shrink-0 mr-1 flex items-center gap-1">
             <span>⛽ Brand Filter:</span>
           </span>
           {(() => {
             const petrols = (facilities || []).filter(f => f.type === 'petrol');
+            const getBrand = (s) => s.brand || s.details?.brand;
             const brandCounts = {
               'all': petrols.length,
-              'Indian Oil': petrols.filter(s => s.details?.brand === 'Indian Oil').length,
-              'Hindustan Petroleum (HP)': petrols.filter(s => s.details?.brand === 'Hindustan Petroleum (HP)').length,
-              'Bharat Petroleum (BPCL)': petrols.filter(s => s.details?.brand === 'Bharat Petroleum (BPCL)').length,
-              'Shell': petrols.filter(s => s.details?.brand === 'Shell').length,
-              'Jio-bp': petrols.filter(s => s.details?.brand === 'Jio-bp').length,
-              'Nayara Energy': petrols.filter(s => s.details?.brand === 'Nayara Energy').length,
+              'Indian Oil': petrols.filter(s => getBrand(s) === 'Indian Oil').length,
+              'Hindustan Petroleum (HP)': petrols.filter(s => getBrand(s) === 'Hindustan Petroleum (HP)').length,
+              'Bharat Petroleum (BPCL)': petrols.filter(s => getBrand(s) === 'Bharat Petroleum (BPCL)').length,
+              'Shell': petrols.filter(s => getBrand(s) === 'Shell').length,
+              'Jio-bp': petrols.filter(s => getBrand(s) === 'Jio-bp').length,
+              'Nayara Energy': petrols.filter(s => getBrand(s) === 'Nayara Energy').length,
             };
             return [
               { id: 'all', label: `All Brands (${brandCounts['all']})` },
@@ -637,6 +771,20 @@ export default function BengaluruMap({
       {/* Map Container */}
       <div className="flex-1 min-h-0 w-full relative">
         <div ref={mapContainerRef} className="absolute inset-0 z-0" />
+
+        {/* Empty Radius Notice */}
+        {visibleFacilities.length === 0 && Number.isFinite(activeRadiusKm) && (
+          <div className="absolute top-3 left-1/2 -translate-x-1/2 z-20 bg-[#121622]/95 border border-amber-500/40 rounded-xl px-3.5 py-2 text-xs text-gray-200 flex items-center gap-2.5 shadow-xl">
+            <span>No {currentCategory === 'all' ? 'stations' : currentCategory.toUpperCase()} found within {activeRadiusKm} km.</span>
+            <button
+              type="button"
+              onClick={() => handleRadiusSelect(activeRadiusKm < 5 ? 5 : null)}
+              className="px-2 py-0.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-bold border border-amber-500/40 cursor-pointer"
+            >
+              {activeRadiusKm < 5 ? 'Try 5 km' : 'Show All'}
+            </button>
+          </div>
+        )}
 
         {/* Selected Station Floating Quick-Action Bar */}
         {selectedFacility && (
@@ -678,19 +826,21 @@ export default function BengaluruMap({
           ) : (
             <div className="flex items-center gap-2 text-gray-300">
               <span className="w-3 h-3 rounded-full bg-amber-400 inline-block shadow-[0_0_8px_#f59e0b]"></span>
-              <span>EV Stations ({visibleFacilities.filter(f => f.type === 'ev').length})</span>
+              <span>EV Stations ({(facilities || []).filter(f => f.type === 'ev' && (!Number.isFinite(activeRadiusKm) || haversineDistanceKm(userLocation.lat, userLocation.lng, f.lat, f.lng) <= activeRadiusKm)).length})</span>
             </div>
           )}
           {!stationsOnly && !nearbyFacilitiesOnly && (
             <>
               <div className="flex items-center gap-2 text-gray-300">
                 <span className="w-3 h-3 rounded-full bg-red-600 inline-block shadow-[0_0_8px_#dc2626]"></span>
-                <span>Petrol Pumps ({visibleFacilities.filter(f => f.type === 'petrol').length})</span>
+                <span>Petrol Pumps ({(facilities || []).filter(f => f.type === 'petrol' && (!Number.isFinite(activeRadiusKm) || haversineDistanceKm(userLocation.lat, userLocation.lng, f.lat, f.lng) <= activeRadiusKm)).length})</span>
               </div>
-              <div className="flex items-center gap-2 text-gray-300">
-                <span className="w-3 h-3 rounded-full bg-rose-500 inline-block shadow-[0_0_8px_#f43f5e]"></span>
-                <span>Hospitals</span>
-              </div>
+              {(facilities || []).some(f => f.type === 'hospital') && (
+                <div className="flex items-center gap-2 text-gray-300">
+                  <span className="w-3 h-3 rounded-full bg-rose-500 inline-block shadow-[0_0_8px_#f43f5e]"></span>
+                  <span>Hospitals</span>
+                </div>
+              )}
             </>
           )}
         </div>

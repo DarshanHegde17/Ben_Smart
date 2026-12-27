@@ -49,7 +49,12 @@ export default function App() {
     () => facilities.filter((facility) => facility.type === 'ev'),
     [facilities]
   );
+  const petrolFacilities = useMemo(
+    () => facilities.filter((facility) => facility.type === 'petrol'),
+    [facilities]
+  );
   const [dashboardFocusedStation, setDashboardFocusedStation] = useState(null);
+  const [dashboardMapCategory, setDashboardMapCategory] = useState('all');
 
   const [quickItems, setQuickItems] = useState([
     { title: 'Nearest EV Station', name: 'BESCOM Indiranagar (1.1 km)', distance: '1.1 km', type: 'ev' },
@@ -577,13 +582,13 @@ export default function App() {
               <section className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 px-1">
                   <div>
-                    <h2 className="text-sm font-bold text-white">Bengaluru EV Stations</h2>
+                    <h2 className="text-sm font-bold text-white">Bengaluru City Grid Map (EV & Petrol)</h2>
                     <p className="text-[11px] text-gray-400">
-                      Explore all {evFacilities.length} stations on the interactive map.
+                      Filter {evFacilities.length} EV Stations & {petrolFacilities.length} Petrol Pumps by distance (1 km, 2 km, 5 km, 10 km) or station type.
                     </p>
                   </div>
                   <button
-                    onClick={() => setActiveTab('ev')}
+                    onClick={() => setActiveTab(dashboardMapCategory === 'petrol' ? 'petrol' : 'ev')}
                     className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-300 hover:bg-amber-500/20 transition cursor-pointer"
                   >
                     View all stations & details →
@@ -596,14 +601,16 @@ export default function App() {
 
                   <div className="xl:sticky xl:top-4 self-start">
                     <BengaluruMap
-                      facilities={evFacilities}
-                      activeCategory="ev"
+                      facilities={facilities}
+                      activeCategory={dashboardMapCategory}
+                      onCategoryChange={setDashboardMapCategory}
                       userLocation={userLocation}
                       onGetCurrentLocation={handleGetCurrentLocation}
                       gpsLoading={gpsLoading}
                       focusedFacility={dashboardFocusedStation}
                       isCompact={true}
-                      evStationsOnly={true}
+                      showRadiusFilter={true}
+                      onLogSearch={logSearchHistory}
                     />
                   </div>
                 </div>

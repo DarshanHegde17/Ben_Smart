@@ -24,7 +24,8 @@ export default function EVStationsView({
   userLocation,
   onGetCurrentLocation,
   gpsLoading,
-  onSelectStationOnMap 
+  onSelectStationOnMap,
+  onLogSearch
 }) {
   const [selectedRouteStation, setSelectedRouteStation] = useState(null);
   const [isRouteModalOpen, setIsRouteModalOpen] = useState(false);
@@ -97,7 +98,35 @@ export default function EVStationsView({
     setSelectedPreset(preset);
     setCustomLat(preset.lat);
     setCustomLng(preset.lng);
+    const ranked = findBestEVStations(evList, preset.lat, preset.lng, optMode, 1);
+    const top = ranked.bestStations?.[0];
+    onLogSearch?.({
+      query: `Best EV DSA near ${preset.name}`,
+      category: 'dsa',
+      resultName: top?.name || 'Optimal EV Station Search',
+      resultArea: top?.area || preset.name,
+      distanceKm: top?.distanceKm ?? null,
+      lat: preset.lat,
+      lng: preset.lng,
+      meta: { optMode },
+    });
   };
+
+  // Debounced logging when typing in EV search box
+  React.useEffect(() => {
+    const q = searchQuery.trim();
+    if (q.length < 2) return undefined;
+    const timer = setTimeout(() => {
+      onLogSearch?.({
+        query: q,
+        category: 'ev',
+        resultName: `${filteredDirectory.length} EV station(s) matched`,
+        resultArea: operatorFilter === 'ALL' ? 'All Operators' : operatorFilter,
+        meta: { operatorFilter, matchCount: filteredDirectory.length },
+      });
+    }, 850);
+    return () => clearTimeout(timer);
+  }, [searchQuery, operatorFilter, filteredDirectory.length, onLogSearch]);
 
   const handleUseGPS = () => {
     onGetCurrentLocation?.();
@@ -400,7 +429,18 @@ export default function EVStationsView({
                   </div>
                   <div className="flex shrink-0 gap-1.5">
                     <button
-                      onClick={() => setFocusedStation(stn)}
+                      onClick={() => {
+                        setFocusedStation(stn);
+                        onLogSearch?.({
+                          query: `Locate EV: ${stn.name}`,
+                          category: 'route',
+                          resultName: stn.name,
+                          resultArea: stn.area || 'Bengaluru',
+                          lat: stn.lat,
+                          lng: stn.lng,
+                          meta: { stationType: 'ev' },
+                        });
+                      }}
                       className="inline-flex items-center gap-1 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2 py-1.5 text-[10px] font-bold text-amber-300 hover:bg-amber-500/20 cursor-pointer"
                     >
                       <MapPin className="w-3 h-3" />
@@ -410,6 +450,15 @@ export default function EVStationsView({
                       onClick={() => {
                         setSelectedRouteStation(stn);
                         setIsRouteModalOpen(true);
+                        onLogSearch?.({
+                          query: `Route to ${stn.name}`,
+                          category: 'route',
+                          resultName: stn.name,
+                          resultArea: stn.area || 'Bengaluru',
+                          lat: stn.lat,
+                          lng: stn.lng,
+                          meta: { stationType: 'ev' },
+                        });
                       }}
                       className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-black/40 px-2 py-1.5 text-[10px] font-bold text-gray-300 hover:text-white cursor-pointer"
                     >

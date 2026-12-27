@@ -11,6 +11,7 @@ import AddLocationModal from './components/AddLocationModal';
 import EVStationsView from './components/EVStationsView';
 import PetrolStationsView from './components/PetrolStationsView';
 import ProfileView from './components/ProfileView';
+import SearchHistoryView from './components/SearchHistoryView';
 import IntroOverlay, { INTRO_SESSION_KEY } from './components/IntroOverlay';
 import evStationsInitial from './data/ev_stations.json';
 import petrolStationsInitial from './data/petrol_stations.json';
@@ -156,6 +157,16 @@ export default function App() {
   const [isDataModalOpen, setIsDataModalOpen] = useState(false);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
+  // Search History State (MongoDB + localStorage fallback)
+  const [searchHistory, setSearchHistory] = useState(() => {
+    try {
+      const saved = localStorage.getItem('bengaluru_smart_search_history');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
   // Fetch all live data from Express backend & MongoDB
   const fetchDashboardData = async () => {
     try {
@@ -199,6 +210,20 @@ export default function App() {
         const profileData = await profileRes.json();
         if (profileData && profileData.name) {
           setProfile(profileData);
+        }
+      }
+
+      // 6. Search History from MongoDB
+      const historyRes = await fetch('/api/search-history');
+      if (historyRes.ok) {
+        const historyData = await historyRes.json();
+        if (Array.isArray(historyData.data)) {
+          setSearchHistory(historyData.data);
+          try {
+            localStorage.setItem('bengaluru_smart_search_history', JSON.stringify(historyData.data));
+          } catch {
+            // Ignore storage quota errors
+          }
         }
       }
     } catch (error) {
@@ -262,6 +287,116 @@ export default function App() {
     }
   };
 
+  const logSearchHistory = useCallback(async (entry) => {
+    const query = String(entry?.query || '').trim();
+    if (!query) return;
+
+    const fallbackItem = {
+      _id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      query,
+      category: entry.category || 'general',
+      resultName: entry.resultName || '',
+      resultArea: entry.resultArea || '',
+      distanceKm: typeof entry.distanceKm === 'number' ? entry.distanceKm : null,
+      lat: typeof entry.lat === 'number' ? entry.lat : null,
+      lng: typeof entry.lng === 'number' ? entry.lng : null,
+      meta: entry.meta || {},
+      createdAt: new Date().toISOString(),
+    };
+
+    setSearchHistory((prev) => {
+      const latest = prev[0];
+      if (
+        latest &&
+        latest.query.toLowerCase() === query.toLowerCase() &&
+        latest.category === fallbackItem.category &&
+        latest.resultName === fallbackItem.resultName &&
+        Date.now() - new Date(latest.createdAt).getTime() < 8000
+      ) {
+        return prev;
+      }
+      const next = [fallbackItem, ...prev].slice(0, 100);
+      try {
+        localStorage.setItem('bengaluru_smart_search_history', JSON.stringify(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+
+    try {
+      const res = await fetch('/api/search-history', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(entry),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.entry && !data.deduplicated) {
+          setSearchHistory((prev) => {
+            const next = [data.entry, ...prev.filter((item) => item._id !== fallbackItem._id && item._id !== data.entry._id)].slice(0, 100);
+            try {
+              localStorage.setItem('bengaluru_smart_search_history', JSON.stringify(next));
+            } catch {
+              // Ignore
+            }
+            return next;
+          });
+        }
+      }
+    } catch {
+      // Offline / local fallback already stored
+    }
+  }, []);
+
+  const handleDeleteHistoryItem = async (item) => {
+    setSearchHistory((prev) => {
+      const next = prev.filter((x) => x._id !== item._id);
+      try {
+        localStorage.setItem('bengaluru_smart_search_history', JSON.stringify(next));
+      } catch {
+        // Ignore
+      }
+      return next;
+    });
+
+    if (item?._id && !String(item._id).startsWith('local-')) {
+      try {
+        await fetch(`/api/search-history/${item._id}`, { method: 'DELETE' });
+      } catch {
+        // Ignore
+      }
+    }
+  };
+
+  const handleClearSearchHistory = async () => {
+    setSearchHistory([]);
+    try {
+      localStorage.removeItem('bengaluru_smart_search_history');
+      await fetch('/api/search-history', { method: 'DELETE' });
+    } catch {
+      // Ignore
+    }
+  };
+
+  const handleReplayHistoryItem = (item) => {
+    if (item.category === 'petrol') {
+      setActiveTab('petrol');
+    } else if (item.category === 'ev' || item.category === 'dsa') {
+      setActiveTab('ev');
+    } else if (item.category === 'route' && item.lat && item.lng) {
+      const matchingEv = evFacilities.find((f) => f.name === item.resultName);
+      if (matchingEv) {
+        setDashboardFocusedStation(matchingEv);
+        setActiveTab('dashboard');
+      } else {
+        setActiveTab(item.meta?.stationType === 'petrol' ? 'petrol' : 'ev');
+      }
+    } else {
+      setActiveTab('dashboard');
+    }
+  };
+
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-[#0c0f17] text-gray-100 font-sans selection:bg-amber-500 selection:text-black">
       <IntroOverlay
@@ -273,6 +408,7 @@ export default function App() {
       <Sidebar 
         activeTab={activeTab} 
         setActiveTab={setActiveTab} 
+        searchHistoryCount={searchHistory.length}
       />
 
       {/* Main Dashboard Workspace */}
@@ -367,11 +503,27 @@ export default function App() {
                   👤 My Profile →
                 </button>
               )}
+              {activeTab !== 'history' && (
+                <button
+                  onClick={() => setActiveTab('history')}
+                  className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-gray-200 font-semibold border border-white/15 transition text-[11px] cursor-pointer"
+                >
+                  🕒 Search History ({searchHistory.length})
+                </button>
+              )}
             </div>
           </div>
 
-          {/* CONDITIONALLY RENDER: PROFILE VIEW, EV STATIONS, PETROL PUMPS, OR OVERALL DASHBOARD */}
-          {activeTab === 'profile' ? (
+          {/* CONDITIONALLY RENDER: PROFILE VIEW, EV STATIONS, PETROL PUMPS, SEARCH HISTORY, OR OVERALL DASHBOARD */}
+          {activeTab === 'history' ? (
+            <SearchHistoryView
+              history={searchHistory}
+              onDeleteItem={handleDeleteHistoryItem}
+              onClearAll={handleClearSearchHistory}
+              onReplaySearch={handleReplayHistoryItem}
+              onBackToDashboard={() => setActiveTab('dashboard')}
+            />
+          ) : activeTab === 'profile' ? (
             <ProfileView 
               profile={profile}
               onSaveProfile={handleSaveProfile}
@@ -385,7 +537,8 @@ export default function App() {
               userLocation={userLocation}
               onGetCurrentLocation={handleGetCurrentLocation}
               gpsLoading={gpsLoading}
-              onSelectStationOnMap={handleSelectStationOnMap} 
+              onSelectStationOnMap={handleSelectStationOnMap}
+              onLogSearch={logSearchHistory}
             />
           ) : activeTab === 'petrol' ? (
             <PetrolStationsView 
@@ -393,6 +546,7 @@ export default function App() {
               userLocation={userLocation}
               onGetCurrentLocation={handleGetCurrentLocation}
               gpsLoading={gpsLoading}
+              onLogSearch={logSearchHistory}
             />
           ) : (
             <>

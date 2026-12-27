@@ -18,6 +18,7 @@ export default function PetrolStationsView({
   userLocation = { lat: 12.9716, lng: 77.5946, name: 'Bengaluru Center' },
   onGetCurrentLocation,
   gpsLoading,
+  onLogSearch,
 }) {
   const [selectedBrand, setSelectedBrand] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -92,7 +93,33 @@ export default function PetrolStationsView({
   const handleOpenRoute = (stn) => {
     setSelectedStationForRoute(stn);
     setIsRouteModalOpen(true);
+    onLogSearch?.({
+      query: `Route to ${stn.name}`,
+      category: 'route',
+      resultName: stn.name,
+      resultArea: stn.area || stn.location?.locality || 'Bengaluru',
+      distanceKm: stn.distanceKm ?? null,
+      lat: stn.lat,
+      lng: stn.lng,
+      meta: { stationType: 'petrol', brand: getStationBrand(stn) },
+    });
   };
+
+  // Debounced logging when typing in Petrol search box
+  React.useEffect(() => {
+    const q = searchQuery.trim();
+    if (q.length < 2) return undefined;
+    const timer = setTimeout(() => {
+      onLogSearch?.({
+        query: q,
+        category: 'petrol',
+        resultName: `${filteredStations.length} Petrol station(s) matched`,
+        resultArea: selectedBrand === 'all' ? 'All Brands' : selectedBrand,
+        meta: { brand: selectedBrand, cngOnly, matchCount: filteredStations.length },
+      });
+    }, 850);
+    return () => clearTimeout(timer);
+  }, [searchQuery, selectedBrand, cngOnly, filteredStations.length, onLogSearch]);
 
   return (
     <div className="space-y-5 animate-fade-in pb-10">
@@ -196,7 +223,19 @@ export default function PetrolStationsView({
                     <div className="flex shrink-0 gap-1.5">
                       <button
                         type="button"
-                        onClick={() => setFocusedStation(station)}
+                        onClick={() => {
+                          setFocusedStation(station);
+                          onLogSearch?.({
+                            query: `Locate Petrol: ${station.name}`,
+                            category: 'route',
+                            resultName: station.name,
+                            resultArea: station.area || station.location?.locality || 'Bengaluru',
+                            distanceKm: station.distanceKm ?? null,
+                            lat: station.lat,
+                            lng: station.lng,
+                            meta: { stationType: 'petrol', brand },
+                          });
+                        }}
                         className="inline-flex items-center gap-1 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2 py-1.5 text-[10px] font-bold text-amber-300 hover:bg-amber-500/20 cursor-pointer"
                       >
                         <MapPin className="h-3 w-3" />
@@ -253,7 +292,18 @@ export default function PetrolStationsView({
           return (
             <button
               key={brand.id}
-              onClick={() => setSelectedBrand(brand.id)}
+              onClick={() => {
+                setSelectedBrand(brand.id);
+                if (brand.id !== 'all') {
+                  onLogSearch?.({
+                    query: `Petrol Brand Filter: ${brand.label}`,
+                    category: 'petrol',
+                    resultName: `${brand.count} station(s) shown`,
+                    resultArea: 'Bengaluru Fuel Network',
+                    meta: { brand: brand.id },
+                  });
+                }
+              }}
               className={`p-3 rounded-2xl border text-left transition-all duration-200 cursor-pointer flex flex-col justify-between ${
                 isActive
                   ? 'bg-[#181d2c] border-amber-400 shadow-[0_0_18px_rgba(245,158,11,0.3)] translate-y-[-2px]'

@@ -3,16 +3,18 @@ import {
   LayoutDashboard, 
   Zap, 
   Fuel, 
+  History,
   Info,
   Heart,
   User
 } from 'lucide-react';
 
-export default function Sidebar({ activeTab, setActiveTab, onCategorySelect }) {
+export default function Sidebar({ activeTab, setActiveTab, onCategorySelect, searchHistoryCount = 0 }) {
   const navItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, category: 'all' },
     { id: 'ev', label: 'EV Stations', icon: Zap, category: 'ev' },
     { id: 'petrol', label: 'Petrol Pumps', icon: Fuel, category: 'petrol' },
+    { id: 'history', label: 'Search History', icon: History, category: 'history', badge: searchHistoryCount },
     { id: 'profile', label: 'Profile', icon: User, category: 'profile' },
     { id: 'about', label: 'About', icon: Info, category: 'all' },
   ];
@@ -63,24 +65,35 @@ export default function Sidebar({ activeTab, setActiveTab, onCategorySelect }) {
                 }`}
               >
                 <Icon className={`w-4 h-4 ${isActive ? 'text-amber-300' : 'text-gray-400'}`} />
-                <span>{item.label}</span>
+                <span className="flex-1 text-left">{item.label}</span>
+                {typeof item.badge === 'number' && item.badge > 0 && (
+                  <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+                    isActive ? 'bg-black/35 text-amber-200' : 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
+                  }`}>
+                    {item.badge}
+                  </span>
+                )}
               </button>
             );
           })}
         </nav>
       </div>
 
-      {/* Bottom Heritage Illustration & Pride Badge */}
+      {/* Bottom Heritage Real Logo & Pride Badge */}
       <div className="p-4 border-t border-amber-900/20 bg-gradient-to-t from-black/80 via-transparent to-transparent flex flex-col items-center text-center">
-        {/* Vidhana Soudha Architectural Silhouette in Gold */}
-        <svg viewBox="0 0 200 60" className="w-44 h-12 text-amber-500/40 fill-current mb-2">
-          <path d="M100 2 L103 8 L97 8 Z M99 8 H101 V12 H99 Z" />
-          <path d="M92 12 H108 C108 12 110 16 110 20 H90 C90 16 92 12 92 12 Z" />
-          <path d="M50 20 H150 V24 H50 Z" />
-          <path d="M60 24 H64 V45 H60 Z M70 24 H74 V45 H70 Z M80 24 H84 V45 H80 Z M90 24 H94 V45 H90 Z M106 24 H110 V45 H106 Z M116 24 H120 V45 H116 Z M126 24 H130 V45 H126 Z M136 24 H140 V45 H136 Z" />
-          <path d="M40 45 H160 V52 H40 Z" />
-          <path d="M20 52 H180 V56 H20 Z" />
-        </svg>
+        {/* Real Bengaluru Heritage Landmark Logo (Bengaluru Palace) */}
+        <div className="relative w-44 h-16 rounded-xl overflow-hidden border border-amber-500/35 bg-gradient-to-br from-amber-500/15 to-red-600/15 mb-2.5 shadow-[0_0_22px_rgba(245,158,11,0.28)] group">
+          <img
+            src="https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Bangalore_Mysore_Maharaja_Palace.jpg/960px-Bangalore_Mysore_Maharaja_Palace.jpg"
+            onError={(e) => {
+              e.currentTarget.src = '/namma-karnataka-transparent.png';
+            }}
+            alt="Bengaluru Palace Heritage Emblem"
+            className="w-full h-full object-cover brightness-95 contrast-110 transition-transform duration-500 group-hover:scale-105"
+            title="Bengaluru Palace • Our City, Our Pride"
+          />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-amber-500/10" />
+        </div>
 
         <p className="text-amber-300 font-semibold text-sm tracking-wide flex items-center justify-center gap-1.5 italic font-serif">
           Our City, Our Pride. <Heart className="w-3.5 h-3.5 text-red-500 fill-red-500 inline animate-pulse" />

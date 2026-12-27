@@ -10,6 +10,7 @@ const MLInsight = require('../models/MLInsight');
 const MLTrainingSample = require('../models/MLTrainingSample');
 const QuickInfo = require('../models/QuickInfo');
 const UserProfile = require('../models/UserProfile');
+const SearchHistory = require('../models/SearchHistory');
 const { haversineDistanceKm } = require('../algorithms/evSearchAlgorithms');
 
 const FACILITY_TYPES = new Set(['ev', 'petrol', 'hospital', 'metro', 'park']);
@@ -900,6 +901,86 @@ router.post('/profile', async (req, res) => {
     res.json({ success: true, profile });
   } catch (error) {
     console.error('Error saving profile:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// SEARCH HISTORY API (MERN Persistent Search History)
+router.get('/search-history', async (req, res) => {
+  try {
+    const isConnected = mongoose.connection.readyState === 1;
+    if (!isConnected) {
+      return res.json({ count: 0, data: [] });
+    }
+    const items = await SearchHistory.find().sort({ createdAt: -1 }).limit(100);
+    res.json({ count: items.length, data: items });
+  } catch (error) {
+    console.error('Error fetching search history:', error);
+    res.status(500).json({ error: error.message, data: [] });
+  }
+});
+
+router.post('/search-history', async (req, res) => {
+  try {
+    const query = String(req.body?.query || '').trim();
+    if (!query) {
+      return res.status(400).json({ error: 'Search query is required' });
+    }
+    const category = ['ev', 'petrol', 'dsa', 'route', 'general'].includes(req.body?.category)
+      ? req.body.category
+      : 'general';
+    const resultName = String(req.body?.resultName || '').trim();
+
+    // Prevent duplicate consecutive entries for the exact same query within 10 seconds
+    const latest = await SearchHistory.findOne().sort({ createdAt: -1 });
+    if (
+      latest &&
+      latest.query.toLowerCase() === query.toLowerCase() &&
+      latest.category === category &&
+      latest.resultName === resultName &&
+      Date.now() - new Date(latest.createdAt).getTime() < 10000
+    ) {
+      return res.json({ success: true, deduplicated: true, entry: latest });
+    }
+
+    const entry = new SearchHistory({
+      query,
+      category,
+      resultName,
+      resultArea: String(req.body?.resultArea || '').trim(),
+      distanceKm: typeof req.body?.distanceKm === 'number' ? req.body.distanceKm : null,
+      lat: typeof req.body?.lat === 'number' ? req.body.lat : null,
+      lng: typeof req.body?.lng === 'number' ? req.body.lng : null,
+      meta: req.body?.meta || {},
+    });
+    await entry.save();
+    res.status(201).json({ success: true, entry });
+  } catch (error) {
+    console.error('Error saving search history:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+router.delete('/search-history/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ error: 'Invalid search history id' });
+    }
+    await SearchHistory.findByIdAndDelete(id);
+    res.json({ success: true });
+  } catch (error) {
+    console.error('Error deleting search history entry:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+router.delete('/search-history', async (req, res) => {
+  try {
+    await SearchHistory.deleteMany({});
+    res.json({ success: true });
+  } catch (error) {
+    console.error('Error clearing search history:', error);
     res.status(500).json({ error: error.message });
   }
 });

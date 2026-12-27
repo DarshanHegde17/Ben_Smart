@@ -10,7 +10,6 @@ import DataControlModal from './components/DataControlModal';
 import AddLocationModal from './components/AddLocationModal';
 import EVStationsView from './components/EVStationsView';
 import PetrolStationsView from './components/PetrolStationsView';
-import NearbyPlacesView from './components/NearbyPlacesView';
 import MLInsightsView from './components/MLInsightsView';
 import ProfileView from './components/ProfileView';
 import IntroOverlay, { INTRO_SESSION_KEY } from './components/IntroOverlay';
@@ -311,15 +310,7 @@ export default function App() {
             <div className="flex items-center gap-2 text-gray-400">
               <span className={`w-2.5 h-2.5 rounded-full ${userLocation.isGPS ? 'bg-sky-400 animate-ping' : 'bg-emerald-400 animate-pulse'}`}></span>
               <span className="text-gray-300">
-                {activeTab === 'nearby' ? (
-                  <NearbyPlacesView
-                    facilities={facilities}
-                    userLocation={userLocation}
-                    onGetCurrentLocation={handleGetCurrentLocation}
-                    gpsLoading={gpsLoading}
-                    dbStatus={dbStatus}
-                  />
-                ) : activeTab === 'profile' ? (
+                {activeTab === 'profile' ? (
                   <span>
                     👤 <strong className="text-amber-400">{profile.name}</strong> • Official Administrator Profile & Commuter Settings ({profile.designation})
                   </span>

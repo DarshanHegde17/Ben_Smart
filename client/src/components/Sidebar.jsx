@@ -1,7 +1,6 @@
 import React from 'react';
 import { 
   LayoutDashboard, 
-  MapPin,
   Zap, 
   Fuel, 
   Navigation2, 
@@ -17,7 +16,6 @@ import {
 export default function Sidebar({ activeTab, setActiveTab, onCategorySelect }) {
   const navItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, category: 'all' },
-    { id: 'nearby', label: 'Nearby Places', icon: MapPin, category: 'all' },
     { id: 'ev', label: 'EV Stations', icon: Zap, category: 'ev' },
     { id: 'petrol', label: 'Petrol Pumps', icon: Fuel, category: 'petrol' },
     { id: 'traffic', label: 'Traffic', icon: Navigation2, category: 'traffic' },

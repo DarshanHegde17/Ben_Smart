@@ -11,6 +11,7 @@ const MLTrainingSample = require('../models/MLTrainingSample');
 const QuickInfo = require('../models/QuickInfo');
 const UserProfile = require('../models/UserProfile');
 const SearchHistory = require('../models/SearchHistory');
+const Feedback = require('../models/Feedback');
 const { haversineDistanceKm } = require('../algorithms/evSearchAlgorithms');
 
 const FACILITY_TYPES = new Set(['ev', 'petrol', 'hospital', 'metro', 'park']);
@@ -981,6 +982,48 @@ router.delete('/search-history', async (req, res) => {
     res.json({ success: true });
   } catch (error) {
     console.error('Error clearing search history:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// FEEDBACK API (MERN About & Support Feedback)
+router.get('/feedback', async (req, res) => {
+  try {
+    const isConnected = mongoose.connection.readyState === 1;
+    if (!isConnected) {
+      return res.json({ count: 0, data: [] });
+    }
+    const items = await Feedback.find().sort({ createdAt: -1 }).limit(50);
+    res.json({ count: items.length, data: items });
+  } catch (error) {
+    console.error('Error fetching feedback:', error);
+    res.status(500).json({ error: error.message, data: [] });
+  }
+});
+
+router.post('/feedback', async (req, res) => {
+  try {
+    const name = String(req.body?.name || '').trim();
+    const message = String(req.body?.message || '').trim();
+    if (!name || !message) {
+      return res.status(400).json({ error: 'Name and feedback message are required.' });
+    }
+    const rating = Math.min(5, Math.max(1, Number(req.body?.rating) || 5));
+    const category = ['General Feedback', 'Feature Request', 'Station Correction', 'Bug Report'].includes(req.body?.category)
+      ? req.body.category
+      : 'General Feedback';
+
+    const entry = new Feedback({
+      name,
+      contact: String(req.body?.contact || '').trim(),
+      category,
+      rating,
+      message,
+    });
+    await entry.save();
+    res.status(201).json({ success: true, entry });
+  } catch (error) {
+    console.error('Error saving feedback:', error);
     res.status(500).json({ error: error.message });
   }
 });

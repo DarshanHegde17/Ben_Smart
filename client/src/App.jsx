@@ -12,6 +12,7 @@ import EVStationsView from './components/EVStationsView';
 import PetrolStationsView from './components/PetrolStationsView';
 import ProfileView from './components/ProfileView';
 import SearchHistoryView from './components/SearchHistoryView';
+import AboutView from './components/AboutView';
 import IntroOverlay, { INTRO_SESSION_KEY } from './components/IntroOverlay';
 import evStationsInitial from './data/ev_stations.json';
 import petrolStationsInitial from './data/petrol_stations.json';
@@ -445,7 +446,11 @@ export default function App() {
             <div className="flex items-center gap-2 text-gray-400">
               <span className={`w-2.5 h-2.5 rounded-full ${userLocation.isGPS ? 'bg-sky-400 animate-ping' : 'bg-emerald-400 animate-pulse'}`}></span>
               <span className="text-gray-300">
-                {activeTab === 'profile' ? (
+                {activeTab === 'about' ? (
+                  <span>
+                    ℹ️ <strong className="text-amber-400">About Bengaluru Smart</strong> • Phone Support, Helplines, Help Center, Feedback & Extra Info
+                  </span>
+                ) : activeTab === 'profile' ? (
                   <span>
                     👤 <strong className="text-amber-400">{profile.name}</strong> • Official Administrator Profile & Commuter Settings ({profile.designation})
                   </span>
@@ -514,8 +519,15 @@ export default function App() {
             </div>
           </div>
 
-          {/* CONDITIONALLY RENDER: PROFILE VIEW, EV STATIONS, PETROL PUMPS, SEARCH HISTORY, OR OVERALL DASHBOARD */}
-          {activeTab === 'history' ? (
+          {/* CONDITIONALLY RENDER: ABOUT, SEARCH HISTORY, PROFILE, EV STATIONS, PETROL PUMPS, OR OVERALL DASHBOARD */}
+          {activeTab === 'about' ? (
+            <AboutView
+              profile={profile}
+              stats={stats}
+              dbStatus={dbStatus}
+              onBackToDashboard={() => setActiveTab('dashboard')}
+            />
+          ) : activeTab === 'history' ? (
             <SearchHistoryView
               history={searchHistory}
               onDeleteItem={handleDeleteHistoryItem}

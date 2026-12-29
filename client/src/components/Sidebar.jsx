@@ -9,12 +9,12 @@ import {
   User
 } from 'lucide-react';
 
-export default function Sidebar({ activeTab, setActiveTab, onCategorySelect, searchHistoryCount = 0 }) {
+export default function Sidebar({ activeTab, setActiveTab, onCategorySelect }) {
   const navItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, category: 'all' },
     { id: 'ev', label: 'EV Stations', icon: Zap, category: 'ev' },
     { id: 'petrol', label: 'Petrol Pumps', icon: Fuel, category: 'petrol' },
-    { id: 'history', label: 'Search History', icon: History, category: 'history', badge: searchHistoryCount },
+    { id: 'history', label: 'Search History', icon: History, category: 'history' },
     { id: 'profile', label: 'Profile', icon: User, category: 'profile' },
     { id: 'about', label: 'About', icon: Info, category: 'all' },
   ];
@@ -66,13 +66,6 @@ export default function Sidebar({ activeTab, setActiveTab, onCategorySelect, sea
               >
                 <Icon className={`w-4 h-4 ${isActive ? 'text-amber-300' : 'text-gray-400'}`} />
                 <span className="flex-1 text-left">{item.label}</span>
-                {typeof item.badge === 'number' && item.badge > 0 && (
-                  <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
-                    isActive ? 'bg-black/35 text-amber-200' : 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
-                  }`}>
-                    {item.badge}
-                  </span>
-                )}
               </button>
             );
           })}

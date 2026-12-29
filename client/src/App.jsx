@@ -414,7 +414,6 @@ export default function App() {
       <Sidebar 
         activeTab={activeTab} 
         setActiveTab={setActiveTab} 
-        searchHistoryCount={searchHistory.length}
       />
 
       {/* Main Dashboard Workspace */}
@@ -518,7 +517,7 @@ export default function App() {
                   onClick={() => setActiveTab('history')}
                   className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-gray-200 font-semibold border border-white/15 transition text-[11px] cursor-pointer"
                 >
-                  🕒 Search History ({searchHistory.length})
+                  🕒 Search History
                 </button>
               )}
             </div>
